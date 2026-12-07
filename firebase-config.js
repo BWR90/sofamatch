@@ -5,10 +5,10 @@
 // =========================================================================
 
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_API_KEY_HERE",
-  authDomain: "PASTE_YOUR_AUTH_DOMAIN_HERE",
-  projectId: "PASTE_YOUR_PROJECT_ID_HERE",
-  storageBucket: "PASTE_YOUR_STORAGE_BUCKET_HERE",
-  messagingSenderId: "PASTE_YOUR_SENDER_ID_HERE",
-  appId: "PASTE_YOUR_APP_ID_HERE"
+  apiKey: "AIzaSyDmgM7Ff_8KUN2zTmNfhYDZ6J9vO1KYa9c",
+  authDomain: "sofamatch-426fb.firebaseapp.com",
+  projectId: "sofamatch-426fb",
+  storageBucket: "sofamatch-426fb.firebasestorage.app",
+  messagingSenderId: "201841539614",
+  appId: "1:201841539614:web:d33e7340f9ddab864ccc0f"
 };
