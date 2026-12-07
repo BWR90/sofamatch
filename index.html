@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SofaMatch — Swipe. Match. Watch Tonight.</title>
+
+  <!-- Responsive Icons & Social Sharing Meta -->
+  <link rel="icon" type="image/png" href="assets/logo-icon.png" />
+  <link rel="apple-touch-icon" href="assets/logo-icon.png" />
+  <meta property="og:title" content="SofaMatch — Swipe. Match. Watch Tonight." />
+  <meta property="og:description" content="Pick your country & streaming services, swipe through shows & movies together, and settle what to watch tonight." />
+  <meta property="og:image" content="assets/logo-square.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Firebase Compat SDKs (zero build step) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <!-- Your Firebase keys live in this tiny separate file -->
+  <script src="firebase-config.js"></script>
+
+  <style>
+    :root {
+      --bg: #FFFBF0;
+      --surface: #FFFFFF;
+      --ink: #181826;
+      --ink-soft: #52526B;
+      --coral: #FF5D5D;
+      --marigold: #FFC83D;
+      --marigold-soft: #FFF4CC;
+      --mint: #2EC4B6;
+      --mint-soft: #D9F7F4;
+      --violet: #7C3AED;
+      --violet-soft: #EDE4FF;
+      --cobalt: #3A86FF;
+      --cobalt-soft: #DCEAFF;
+      --tangerine: #FF8C42;
+      --tangerine-soft: #FFEAD9;
+      --sky-soft: #E0F2FE;
+      --border: 2.5px solid var(--ink);
+      --shadow: 4px 4px 0 var(--ink);
+      --shadow-lg: 7px 7px 0 var(--ink);
+      --shadow-sm: 2.5px 2.5px 0 var(--ink);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(24,24,38,0.08) 1.4px, transparent 1.4px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.02em; }
+    #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 16px 16px 84px; }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit; font-weight: 800; font-size: 0.86rem;
+      border: var(--border); border-radius: 14px; padding: 9px 14px;
+      background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      gap: 7px; text-decoration: none; user-select: none;
+      transition: transform 0.18s var(--spring), box-shadow 0.18s var(--spring);
+    }
+    .btn:hover { transform: translate(-1.5px, -1.5px); box-shadow: 4.5px 4.5px 0 var(--ink); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+    .btn-coral { background: var(--coral); color: #fff; }
+    .btn-marigold { background: var(--marigold); color: var(--ink); }
+    .btn-mint { background: var(--mint); color: var(--ink); }
+    .btn-violet { background: var(--violet); color: #fff; }
+    .btn-cobalt { background: var(--cobalt); color: #fff; }
+    .btn-wa { background: #25D366; color: var(--ink); }
+
+    /* Hero & Responsive Logo */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, #FFF3C7 0%, #E7F9F7 54%, #EDE4FF 100%);
+      border: var(--border); border-radius: 26px; box-shadow: var(--shadow-lg);
+      padding: 20px 24px; margin-bottom: 20px; overflow: hidden;
+    }
+
+    .brand-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+
+    .logo-link { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+    .logo-wide { height: 74px; width: auto; border-radius: 14px; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); background: #FCEFC5; }
+    .logo-square { display: none; height: 74px; width: 74px; border-radius: 16px; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); object-fit: cover; }
+    .logo-fallback {
+      display: none; align-items: center; gap: 10px;
+      background: var(--marigold); border: 2.5px solid var(--ink); border-radius: 16px;
+      padding: 8px 16px; box-shadow: 3px 3px 0 var(--ink);
+    }
+    .logo-fallback span.lf-text { font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.55rem; }
+
+    .hero-copy { flex: 1; min-width: 240px; }
+    .hero-sub { color: var(--ink-soft); font-weight: 700; font-size: 0.92rem; margin-top: 4px; }
+
+    .hero-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-top: 14px; position: relative; z-index: 2;
+    }
+
+    .pill-status {
+      font-family: inherit; font-weight: 800; font-size: 0.79rem;
+      padding: 8px 12px; border: 2px solid var(--ink); border-radius: 999px;
+      box-shadow: 2px 2px 0 var(--ink); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .status-live { background: #86EFAC; color: var(--ink); }
+    .status-local { background: var(--marigold-soft); color: var(--ink); }
+    .status-p1 { background: var(--mint-soft); color: var(--ink); }
+    .status-p2 { background: var(--violet-soft); color: var(--ink); }
+    .status-region { background: var(--surface); color: var(--ink); }
+
+    .badge-ink {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--ink); color: var(--marigold);
+      font-weight: 800; font-size: 0.72rem; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 5px 11px; border-radius: 999px; margin-bottom: 8px;
+    }
+
+    /* Navigation Tabs */
+    .mode-nav {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center; justify-content: space-between; margin-bottom: 18px;
+    }
+    .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mode-btn {
+      font-family: inherit; font-weight: 800; font-size: 0.9rem;
+      padding: 10px 16px; border: var(--border); border-radius: 999px;
+      background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+      transition: all 0.2s var(--spring);
+    }
+    .mode-btn:hover { transform: translateY(-2px); }
+    .mode-btn.active {
+      background: var(--ink); color: var(--marigold);
+      box-shadow: 4px 4px 0 var(--coral); transform: translateY(-2px);
+    }
+    .mode-cnt {
+      background: rgba(24,24,38,0.1); padding: 2px 8px; border-radius: 999px; font-size: 0.74rem;
+    }
+    .mode-btn.active .mode-cnt { background: var(--marigold); color: var(--ink); }
+
+    /* Filter Chips & Provider Pills */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 14px; }
+    .chip {
+      font-family: inherit; font-weight: 700; font-size: 0.79rem;
+      padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px;
+      background: var(--surface); color: var(--ink); cursor: pointer;
+      transition: transform 0.15s var(--spring), background 0.15s;
+    }
+    .chip:hover { background: var(--marigold-soft); transform: translateY(-1px); }
+    .chip.active { background: var(--mint); box-shadow: 2px 2px 0 var(--ink); }
+
+    .prov-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .prov-tag {
+      font-size: 0.68rem; font-weight: 800; padding: 3px 8px;
+      border-radius: 8px; border: 1.5px solid var(--ink);
+      background: var(--bg); color: var(--ink);
+    }
+    .prov-missing { background: #F1F5F9; color: #64748B; border-style: dashed; }
+
+    /* 4-WAY SWIPE DECK */
+    .swipe-shell {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+
+    .compass-bar-h {
+      border: 2px solid var(--ink); border-radius: 14px;
+      padding: 7px 18px; font-weight: 800; font-size: 0.83rem;
+      box-shadow: 2.5px 2.5px 0 var(--ink); text-align: center;
+      transition: transform 0.18s var(--spring), background 0.15s;
+    }
+    .compass-top { background: var(--marigold-soft); }
+    .compass-top.lit { background: var(--marigold); transform: scale(1.08); }
+    .compass-bottom { background: var(--sky-soft); }
+    .compass-bottom.lit { background: #7DD3FC; transform: scale(1.08); }
+
+    .mobile-compass {
+      display: none; width: 100%; max-width: 420px;
+      grid-template-columns: repeat(4, 1fr); gap: 5px;
+    }
+    .mc-pill {
+      text-align: center; padding: 6px 3px; border: 2px solid var(--ink); border-radius: 10px;
+      font-size: 0.68rem; font-weight: 800; background: var(--surface);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .mc-left.lit { background: #FFD6D6; transform: scale(1.05); }
+    .mc-up.lit { background: var(--marigold); transform: scale(1.05); }
+    .mc-down.lit { background: #7DD3FC; transform: scale(1.05); }
+    .mc-right.lit { background: #86EFAC; transform: scale(1.05); }
+
+    .deck-arena {
+      display: flex; align-items: center; justify-content: center; gap: 22px; width: 100%;
+    }
+    .compass-side {
+      width: 150px; padding: 14px 12px; border: 2.5px solid var(--ink); border-radius: 18px;
+      background: var(--surface); box-shadow: var(--shadow-sm); text-align: center;
+      transition: transform 0.2s var(--spring), background 0.15s;
+    }
+    .compass-side .dir-arrow { font-size: 1.5rem; font-weight: 900; display: block; margin-bottom: 3px; }
+    .compass-side .dir-main { font-weight: 900; font-size: 0.85rem; display: block; }
+    .compass-side .dir-sub { font-size: 0.71rem; color: var(--ink-soft); font-weight: 700; }
+    .compass-left.lit { background: #FFD6D6; transform: scale(1.1) rotate(-3deg); }
+    .compass-right.lit { background: #86EFAC; transform: scale(1.1) rotate(3deg); }
+
+    .deck-stage {
+      position: relative; width: 100%; max-width: 404px; height: 530px;
+      touch-action: none; user-select: none;
+    }
+
+    .swipe-card {
+      position: absolute; inset: 0; background: var(--surface);
+      border: 3px solid var(--ink); border-radius: 26px; box-shadow: var(--shadow-lg);
+      overflow: hidden; display: flex; flex-direction: column;
+      cursor: grab; will-change: transform;
+    }
+    .swipe-card:active { cursor: grabbing; }
+    .swipe-card.peek {
+      transform: scale(0.95) translateY(12px) rotate(-1.5deg);
+      pointer-events: none; opacity: 0.88; z-index: 1;
+    }
+    .swipe-card.top { z-index: 5; transition: transform 0.3s var(--spring), opacity 0.25s; }
+    .swipe-card.dragging { transition: none; }
+
+    .card-poster-wrap {
+      position: relative; width: 100%; height: 245px; overflow: hidden;
+      border-bottom: 2.5px solid var(--ink); flex-shrink: 0;
+    }
+    .grid-poster-wrap {
+      position: relative; width: 100%; height: 175px; overflow: hidden;
+      border-bottom: 2.5px solid var(--ink);
+    }
+    .poster-img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      position: relative; z-index: 2; transition: opacity 0.3s ease;
+    }
+    .poster-fallback {
+      position: absolute; inset: 0; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px; text-align: center; color: var(--ink);
+    }
+    .poster-fallback .pf-emoji { font-size: 2.7rem; margin-bottom: 6px; }
+    .poster-fallback .pf-genre {
+      font-weight: 900; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+      background: rgba(255,255,255,0.88); border: 1.5px solid var(--ink);
+      border-radius: 999px; padding: 3px 10px;
+    }
+
+    .poster-score {
+      position: absolute; top: 11px; right: 11px; z-index: 4;
+      font-weight: 900; font-size: 0.82rem; padding: 4px 10px;
+      border-radius: 12px; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+      transform: rotate(2deg);
+    }
+    .sc-high { background: #4ADE80; }
+    .sc-good { background: var(--marigold); }
+    .sc-mid { background: #FFA94D; }
+    .sc-low { background: #FF8787; }
+    .sc-tbd { background: #E9ECEF; }
+
+    .poster-type {
+      position: absolute; top: 11px; left: 11px; z-index: 4;
+      font-weight: 800; font-size: 0.71rem; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 10px; border: 2px solid var(--ink);
+      background: var(--surface); box-shadow: 2px 2px 0 var(--ink);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+
+    .stamp {
+      position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%) rotate(-12deg);
+      z-index: 8; font-weight: 900; font-size: 1.5rem; letter-spacing: 0.05em;
+      padding: 8px 18px; border: 4px solid; border-radius: 16px;
+      background: rgba(255,255,255,0.95); opacity: 0; pointer-events: none;
+      white-space: nowrap; box-shadow: 4px 4px 0 var(--ink);
+    }
+    .stamp-must { color: #16A34A; border-color: #16A34A; }
+    .stamp-pass { color: #DC2626; border-color: #DC2626; transform: translate(-50%, -50%) rotate(12deg); }
+    .stamp-maybe { color: #D97706; border-color: #D97706; transform: translate(-50%, -50%) rotate(0deg); }
+    .stamp-watched { color: #0284C7; border-color: #0284C7; transform: translate(-50%, -50%) rotate(0deg); }
+
+    .swipe-body {
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0;
+    }
+    .swipe-body h3 { font-size: 1.28rem; line-height: 1.16; }
+    .swipe-meta { font-size: 0.76rem; font-weight: 700; color: var(--ink-soft); }
+    .swipe-syn { font-size: 0.84rem; line-height: 1.42; color: #2D2D42; flex: 1; overflow-y: auto; }
+    .swipe-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+
+    .swipe-controls {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; max-width: 600px;
+    }
+    .s-btn {
+      flex: 1; min-width: 96px; font-family: inherit; font-weight: 800; font-size: 0.8rem;
+      padding: 10px 8px; border: 2.5px solid var(--ink); border-radius: 15px;
+      background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm);
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      transition: transform 0.18s var(--spring), box-shadow 0.18s;
+    }
+    .s-btn:hover { transform: translateY(-3px); box-shadow: 4px 5px 0 var(--ink); }
+    .s-btn:active { transform: translateY(1px); box-shadow: 1px 1px 0 var(--ink); }
+    .s-btn .s-hint { font-size: 0.66rem; font-weight: 700; opacity: 0.78; }
+    .s-pass { background: #FFE4E4; }
+    .s-watched { background: var(--sky-soft); }
+    .s-undo { background: var(--surface); max-width: 80px; min-width: 72px; }
+    .s-maybe { background: var(--marigold-soft); }
+    .s-must { background: #BBF7D0; }
+
+    /* BROWSE & WATCHLIST GRID */
+    .browse-toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      justify-content: space-between; margin-bottom: 14px;
+    }
+    .input-box, .select-box {
+      font-family: inherit; font-weight: 600; font-size: 0.86rem;
+      padding: 9px 13px; border: var(--border); border-radius: 12px;
+      background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); outline: none;
+    }
+    .sec-head { display: flex; align-items: center; gap: 10px; margin: 22px 0 12px; }
+    .sec-head:first-child { margin-top: 2px; }
+    .sec-pill {
+      font-weight: 800; font-size: 0.74rem; text-transform: uppercase;
+      padding: 4px 11px; border: 2px solid var(--ink); border-radius: 999px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 18px;
+    }
+    .g-card {
+      background: var(--surface); border: var(--border); border-radius: 22px;
+      box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.22s var(--spring), box-shadow 0.22s var(--spring);
+    }
+    .g-card:hover { transform: translate(-2px, -4px); box-shadow: 7px 8px 0 var(--ink); }
+    .g-card.is-match { background: linear-gradient(160deg, #FFFDF2, #FFF2B8); box-shadow: 5px 5px 0 var(--coral); }
+    .g-card.is-watched { opacity: 0.92; background: #F8FAFC; }
+    .g-body { padding: 14px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+    .g-title { font-size: 1.18rem; line-height: 1.2; }
+    .g-meta { font-size: 0.75rem; font-weight: 700; color: var(--ink-soft); }
+    .g-syn { font-size: 0.84rem; line-height: 1.44; color: #303044; flex: 1; }
+
+    .match-tag {
+      display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
+      background: var(--coral); color: #fff; font-weight: 900; font-size: 0.72rem;
+      padding: 4px 10px; border: 2px solid var(--ink); border-radius: 999px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .partner-tag {
+      font-size: 0.74rem; font-weight: 800; padding: 5px 9px;
+      border-radius: 10px; border: 1.8px dashed var(--ink); align-self: flex-start;
+    }
+    .partner-watched { background: var(--sky-soft); color: #075985; }
+
+    .g-actions { display: flex; gap: 6px; padding-top: 8px; border-top: 2px dashed rgba(24,24,38,0.12); flex-wrap: wrap; }
+    .v-btn {
+      flex: 1; min-width: 68px; font-family: inherit; font-weight: 800; font-size: 0.76rem;
+      padding: 8px 5px; border: 2px solid var(--ink); border-radius: 10px;
+      background: var(--bg); color: var(--ink); cursor: pointer; text-align: center; text-decoration: none;
+    }
+    .v-btn.must-on { background: var(--coral); color: #fff; box-shadow: 2px 2px 0 var(--ink); }
+    .v-btn.maybe-on { background: var(--marigold); box-shadow: 2px 2px 0 var(--ink); }
+    .v-btn.watched-on { background: #38BDF8; color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+
+    .pulse-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #FF4D00;
+      animation: pulseRing 1.5s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255,77,0,0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(255,77,0,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,77,0,0); }
+    }
+
+    /* WATCHLIST SOCIAL HUB */
+    .social-hub {
+      background: var(--surface); border: var(--border); border-radius: 24px;
+      box-shadow: var(--shadow); padding: 20px; margin-bottom: 22px;
+    }
+    .toggle-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .tog-label {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700;
+      background: var(--bg); border: 2px solid var(--ink); border-radius: 10px;
+      padding: 6px 10px; cursor: pointer;
+    }
+
+    /* SERVICE SELECTOR GRID */
+    .service-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+    .srv-pill {
+      font-family: inherit; font-weight: 800; font-size: 0.82rem;
+      padding: 8px 13px; border: 2px solid var(--ink); border-radius: 12px;
+      background: var(--surface); color: var(--ink); cursor: pointer;
+      transition: transform 0.14s var(--spring), background 0.14s;
+    }
+    .srv-pill:hover { transform: translateY(-1px); }
+    .srv-pill.selected { background: var(--mint); box-shadow: 2.5px 2.5px 0 var(--ink); }
+
+    /* MODALS */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(24,24,38,0.65); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 1000;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--bg); border: 3px solid var(--ink); border-radius: 24px;
+      box-shadow: 10px 10px 0 var(--ink); width: 100%; max-width: 560px;
+      max-height: 92vh; overflow-y: auto; padding: 24px; position: relative;
+      animation: modalPop 0.28s var(--spring);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.9) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .m-close {
+      position: absolute; top: 14px; right: 14px; width: 34px; height: 34px;
+      border-radius: 50%; border: 2px solid var(--ink); background: var(--surface);
+      font-weight: 900; cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
+    }
+    .m-tabs { display: flex; gap: 6px; margin: 12px 0 16px; flex-wrap: wrap; }
+    .m-tab {
+      flex: 1; min-width: 110px; padding: 9px 10px; font-family: inherit; font-weight: 800;
+      font-size: 0.82rem; border: 2px solid var(--ink); border-radius: 12px;
+      background: var(--surface); cursor: pointer;
+    }
+    .m-tab.active { background: var(--marigold); box-shadow: 2.5px 2.5px 0 var(--ink); }
+
+    .icon-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 8px 0 14px; }
+    .icon-opt {
+      font-size: 1.4rem; padding: 7px 4px; border: 2px solid var(--ink); border-radius: 12px;
+      background: var(--surface); cursor: pointer; transition: transform 0.15s var(--spring);
+    }
+    .icon-opt:hover { transform: scale(1.08); }
+    .icon-opt.picked { background: var(--marigold); box-shadow: 2.5px 2.5px 0 var(--ink); transform: scale(1.08); }
+
+    .f-label { display: block; font-weight: 800; font-size: 0.82rem; margin-bottom: 6px; }
+    .ta-box {
+      width: 100%; min-height: 135px; font-family: inherit; font-size: 0.84rem; line-height: 1.45;
+      padding: 11px; border: var(--border); border-radius: 14px; background: var(--surface);
+      color: var(--ink); resize: vertical; margin-bottom: 12px;
+    }
+    .info-box {
+      background: var(--mint-soft); border: 2px solid var(--ink); border-radius: 14px;
+      padding: 10px 13px; font-size: 0.83rem; font-weight: 700; margin-bottom: 14px;
+    }
+    .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+    .slot-card {
+      padding: 16px 12px; border: 2.5px solid var(--ink); border-radius: 18px;
+      box-shadow: var(--shadow-sm); cursor: pointer; text-align: center; font-family: inherit;
+    }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(90px);
+      background: var(--ink); color: var(--marigold); font-weight: 800; font-size: 0.88rem;
+      padding: 11px 20px; border-radius: 999px; border: 2.5px solid var(--marigold);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.25); z-index: 2000; transition: transform 0.3s var(--spring);
+      pointer-events: none; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .empty-card {
+      text-align: center; padding: 40px 20px; background: var(--surface);
+      border: var(--border); border-radius: 24px; box-shadow: var(--shadow);
+    }
+
+    footer.attribution {
+      margin-top: 48px; padding-top: 16px; border-top: 2px dashed rgba(24,24,38,0.16);
+      text-align: center; font-size: 0.76rem; color: var(--ink-soft); font-weight: 600; line-height: 1.5;
+    }
+
+    @media (max-width: 840px) {
+      .compass-side, .compass-bar-h { display: none; }
+      .mobile-compass { display: grid; }
+      .deck-stage { height: 505px; }
+    }
+    @media (max-width: 600px) {
+      .logo-wide { display: none; }
+      .logo-square { display: block; }
+      .grid { grid-template-columns: 1fr; }
+      .slot-grid { grid-template-columns: 1fr; }
+      .hero { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="wrap">
+    <!-- Hero with Responsive SofaMatch Logos -->
+    <header class="hero">
+      <div class="brand-row">
+        <a class="logo-link" href="#" onclick="setView('swipe'); return false;">
+          <img id="img-wide" class="logo-wide" src="assets/logo-wide.png" alt="SofaMatch" onerror="handleLogoFallback()" />
+          <img id="img-square" class="logo-square" src="assets/logo-square.png" alt="SofaMatch" onerror="handleLogoFallback()" />
+          <div id="logo-fallback" class="logo-fallback">
+            <span style="font-size:1.75rem;">🛋️🤝</span>
+            <span class="lf-text">SofaMatch</span>
+          </div>
+        </a>
+        <div class="hero-copy">
+          <p class="hero-sub">Swipe through your region's streaming services together—right for Must Watch, up for Maybe, down for Already Watched.</p>
+        </div>
+      </div>
+
+      <div class="hero-bar">
+        <button id="profile-pill" class="pill-status status-p1" onclick="openProfileModal()">🦊 You ✏️</button>
+        <button id="region-pill" class="pill-status status-region" onclick="openRegionModal()">🇬🇧 UK · Services ⚙️</button>
+        <button id="sync-pill" class="pill-status status-local" onclick="openDiagModal()">⏳ Connecting...</button>
+        <button class="btn btn-marigold" onclick="openRoulette()">🎲 Surprise Us!</button>
+        <button class="btn btn-wa" onclick="openInviteModal('invite')">💬 Invite Partner</button>
+        <button class="btn" onclick="openLobby('join')">🚪 Switch Room</button>
+      </div>
+    </header>
+
+    <!-- Primary Modes -->
+    <nav class="mode-nav">
+      <div class="mode-tabs">
+        <button class="mode-btn active" data-view="swipe" onclick="setView('swipe')">🔥 Swipe Deck <span class="mode-cnt" id="cnt-left">0</span></button>
+        <button class="mode-btn" data-view="browse" onclick="setView('browse')">📋 Browse All <span class="mode-cnt" id="cnt-total">0</span></button>
+        <button class="mode-btn" data-view="watchlist" onclick="setView('watchlist')">🍿 Our Future Watchlist <span class="mode-cnt" id="cnt-matches">0</span></button>
+        <button class="mode-btn" data-view="watched" onclick="setView('watched')">✅ Watched <span class="mode-cnt" id="cnt-watched">0</span></button>
+      </div>
+    </nav>
+
+    <main id="main-area"></main>
+
+    <footer class="attribution">
+      <strong>SofaMatch</strong> · Built for effortless sofa decisions.<br/>
+      Streaming catalogue, artwork &amp; metadata powered by <strong>TMDB</strong> (this product uses the TMDB API but is not endorsed or certified by TMDB). Regional streaming availability provided by <strong>JustWatch</strong>.
+    </footer>
+  </div>
+
+  <!-- Room Lobby Modal -->
+  <div id="lobby-overlay" class="overlay">
+    <div class="modal">
+      <button class="m-close" onclick="closeModal('lobby-overlay')" aria-label="Close">✕</button>
+      <div class="badge-ink">🛋️🤝 Welcome to SofaMatch</div>
+      <h2 style="font-size:1.65rem;">Set Up Your Room</h2>
+      <p style="font-size:0.86rem; color:var(--ink-soft); font-weight:600; margin-top:4px;">Pick your name, icon, country &amp; streaming services—no accounts required.</p>
+
+      <div class="m-tabs">
+        <button class="m-tab active" id="ltab-create" onclick="switchLobbyTab('create')">✨ Create New Room</button>
+        <button class="m-tab" id="ltab-join" onclick="switchLobbyTab('join')">🔑 Join Partner's Room</button>
+      </div>
+
+      <div id="lobby-notice" class="info-box" style="display:none;"></div>
+
+      <div id="lobby-existing-wrap" style="display:none; margin-bottom:14px;">
+        <p class="f-label">Returning to this room?</p>
+        <div id="lobby-existing-slots" class="slot-grid"></div>
+      </div>
+
+      <div id="lobby-join-code-wrap" style="display:none; margin-bottom:14px;">
+        <label class="f-label" for="join-code-input">6-Character Room Code (or paste a Backup Code):</label>
+        <div style="display:flex; gap:8px;">
+          <input id="join-code-input" class="input-box" style="flex:1; text-transform:uppercase; font-weight:800;" placeholder="e.g. K7M4P9" />
+          <button class="btn btn-mint" onclick="lookupRoomForJoin()">Check</button>
+        </div>
+      </div>
+
+      <div id="lobby-profile-form">
+        <label class="f-label" for="lobby-name-input">Your Name:</label>
+        <input id="lobby-name-input" class="input-box" style="width:100%; margin-bottom:12px;" placeholder="e.g. Alex, Brendan, Marion, Sam..." maxlength="22" />
+
+        <label class="f-label">Choose Your Icon:</label>
+        <div id="lobby-icon-grid" class="icon-grid"></div>
+
+        <div id="lobby-region-wrap">
+          <label class="f-label" for="lobby-country-select">Your Country (for regional streaming libraries):</label>
+          <select id="lobby-country-select" class="select-box" style="width:100%; margin-bottom:10px;" onchange="onLobbyCountryChange(this.value)"></select>
+
+          <label class="f-label">Your Streaming Services (tap to select):</label>
+          <div id="lobby-services-grid" class="service-grid"></div>
+        </div>
+
+        <button id="lobby-submit-btn" class="btn btn-coral" style="width:100%; padding:13px;" onclick="submitLobby()">🚀 Create Room &amp; Start Swiping</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Region & Services Settings Modal -->
+  <div id="region-overlay" class="overlay">
+    <div class="modal">
+      <button class="m-close" onclick="closeModal('region-overlay')" aria-label="Close">✕</button>
+      <div class="badge-ink">🌍 Room Region &amp; Services</div>
+      <h2 style="font-size:1.55rem; margin-bottom:8px;">Country &amp; Streaming Apps</h2>
+      <p style="font-size:0.84rem; color:var(--ink-soft); font-weight:600; margin-bottom:14px;">Changes sync to everyone in your room. Any shows you already matched on stay safe in Our Future Watchlist even if you switch services.</p>
+
+      <label class="f-label" for="edit-country-select">Country:</label>
+      <select id="edit-country-select" class="select-box" style="width:100%; margin-bottom:12px;" onchange="onEditCountryChange(this.value)"></select>
+
+      <label class="f-label">Active Streaming Services:</label>
+      <div id="edit-services-grid" class="service-grid"></div>
+
+      <button class="btn btn-mint" style="width:100%; padding:12px;" onclick="saveRegionSettings()">✅ Save Region &amp; Update Deck</button>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div id="profile-overlay" class="overlay">
+    <div class="modal">
+      <button class="m-close" onclick="closeModal('profile-overlay')" aria-label="Close">✕</button>
+      <h2 style="font-size:1.55rem; margin-bottom:12px;">Edit Your Profile</h2>
+      <label class="f-label" for="edit-name-input">Your Name:</label>
+      <input id="edit-name-input" class="input-box" style="width:100%; margin-bottom:12px;" maxlength="22" />
+      <label class="f-label">Choose Your Icon:</label>
+      <div id="edit-icon-grid" class="icon-grid"></div>
+      <button class="btn btn-mint" style="width:100%; padding:12px;" onclick="saveProfileEdit()">✅ Save Profile</button>
+    </div>
+  </div>
+
+  <!-- Invite & Sync Modal -->
+  <div id="invite-overlay" class="overlay">
+    <div class="modal">
+      <button class="m-close" onclick="closeModal('invite-overlay')" aria-label="Close">✕</button>
+      <h2 style="font-size:1.55rem;">Invite Partner &amp; Sync</h2>
+
+      <div class="m-tabs">
+        <button class="m-tab active" id="itab-invite" onclick="switchInviteTab('invite')">💬 WhatsApp Invite</button>
+        <button class="m-tab" id="itab-backup" onclick="switchInviteTab('backup')">📥 Paste Backup Code</button>
+      </div>
+
+      <div id="ipanel-invite">
+        <div class="info-box">Room Code: <strong id="inv-room-code">------</strong> · Your country &amp; streaming services transfer automatically when they tap the link.</div>
+        <label class="f-label" for="wa-invite-text">Editable WhatsApp Message:</label>
+        <textarea id="wa-invite-text" class="ta-box"></textarea>
+        <div style="display:flex; flex-wrap:wrap; gap:9px;">
+          <button class="btn btn-marigold" style="flex:1;" onclick="copyField('wa-invite-text', 'Copied WhatsApp invite!')">📋 Copy Message &amp; Link</button>
+          <a id="wa-invite-btn" class="btn btn-wa" style="flex:1;" href="#" target="_blank" rel="noopener noreferrer">💬 Open in WhatsApp</a>
+        </div>
+      </div>
+
+      <div id="ipanel-backup" style="display:none;">
+        <p style="font-size:0.84rem; color:var(--ink-soft); font-weight:600; margin-bottom:10px;">Offline backup: paste a partner's <code>SM3-...</code> code (or full WhatsApp message) to merge votes without a server.</p>
+        <textarea id="backup-import-box" class="ta-box" style="min-height:95px;" placeholder="Paste SM3-... code or WhatsApp message here"></textarea>
+        <button class="btn btn-coral" style="width:100%;" onclick="importBackupCode()">✨ Merge Picks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync Diagnostics Modal -->
+  <div id="diag-overlay" class="overlay">
+    <div class="modal">
+      <button class="m-close" onclick="closeModal('diag-overlay')" aria-label="Close">✕</button>
+      <h2 style="font-size:1.5rem; margin-bottom:10px;">Sync &amp; Catalog Status</h2>
+      <div id="diag-body" class="info-box" style="line-height:1.58;"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-mint" style="flex:1;" onclick="reconnectCloud()">🔄 Retry Cloud Sync</button>
+        <button class="btn" style="flex:1;" onclick="closeModal('diag-overlay')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Celebration Modal -->
+  <div id="match-overlay" class="overlay">
+    <div class="modal" style="text-align:center;">
+      <button class="m-close" onclick="closeModal('match-overlay')" aria-label="Close">✕</button>
+      <div class="badge-ink" style="background:var(--coral); color:#fff;">🎉 IT'S A SOFAMATCH!</div>
+      <h2 id="match-title" style="font-size:1.72rem; margin:6px 0;"></h2>
+      <p id="match-sub" style="font-weight:700; color:var(--ink-soft); margin-bottom:14px;"></p>
+      <div id="match-poster-slot" style="border-radius:18px; overflow:hidden; border:2.5px solid var(--ink); margin-bottom:16px;"></div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-marigold" onclick="closeModal('match-overlay')">Keep Swiping 🔥</button>
+        <a id="match-trailer-btn" class="btn btn-cobalt" href="#" target="_blank" rel="noopener noreferrer">▶ Watch Trailer</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Roulette Modal -->
+  <div id="roulette-overlay" class="overlay">
+    <div class="modal" style="text-align:center;">
+      <button class="m-close" onclick="closeModal('roulette-overlay')" aria-label="Close">✕</button>
+      <div class="badge-ink">🎲 Can't Decide?</div>
+      <h2 style="font-size:1.65rem;">Tonight's Random Pick</h2>
+      <p id="roul-note" style="font-size:0.85rem; color:var(--ink-soft); font-weight:700; margin:4px 0 12px;"></p>
+      <div style="background:var(--surface); border:2.5px solid var(--ink); border-radius:20px; overflow:hidden; margin-bottom:14px;">
+        <div id="roul-poster" style="height:175px; position:relative; border-bottom:2px solid var(--ink);"></div>
+        <div style="padding:14px;">
+          <h3 id="roul-title" style="font-size:1.4rem; margin-bottom:4px;">Spinning...</h3>
+          <p id="roul-syn" style="font-size:0.84rem; color:var(--ink-soft);"></p>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-coral" onclick="spinRoulette()">🎰 Spin Again</button>
+        <a id="roul-trailer" class="btn btn-cobalt" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">▶ Trailer</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PNG Watchlist Card Modal -->
+  <div id="png-overlay" class="overlay">
+    <div class="modal" style="text-align:center;">
+      <button class="m-close" onclick="closeModal('png-overlay')" aria-label="Close">✕</button>
+      <h2 style="font-size:1.5rem; margin-bottom:6px;">Shareable Watchlist Card</h2>
+      <p style="font-size:0.84rem; color:var(--ink-soft); font-weight:600; margin-bottom:12px;">Download or long-press the image to drop straight into WhatsApp!</p>
+      <img id="png-preview" alt="SofaMatch Our Future Watchlist Card" style="width:100%; border-radius:16px; border:2.5px solid var(--ink); margin-bottom:14px;" />
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn btn-mint" onclick="downloadPNG()">⬇️ Download PNG</button>
+        <button class="btn" onclick="closeModal('png-overlay')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function handleLogoFallback() {
+      document.getElementById("img-wide").style.display = "none";
+      document.getElementById("img-square").style.display = "none";
+      document.getElementById("logo-fallback").style.display = "inline-flex";
+    }
+
+    const ICONS = ["🦊","🐙","🦉","🐢","🐼","🦁","🐧","🐝","🦕","🛸","🍿","🎬","⚡","🌙","🌵","🎯","🎲","🌈"];
+
+    const REGIONS_META = {
+      GB: {
+        name: "United Kingdom", flag: "🇬🇧",
+        providers: [
+          { slug: "apple", label: "Apple TV+" }, { slug: "netflix", label: "Netflix" },
+          { slug: "prime", label: "Prime Video" }, { slug: "disney", label: "Disney+" },
+          { slug: "bbc", label: "BBC iPlayer" }, { slug: "c4", label: "Channel 4" },
+          { slug: "itvx", label: "ITVX" }, { slug: "now", label: "NOW" }, { slug: "paramount", label: "Paramount+" }
+        ]
+      },
+      US: {
+        name: "United States", flag: "🇺🇸",
+        providers: [
+          { slug: "apple", label: "Apple TV+" }, { slug: "netflix", label: "Netflix" },
+          { slug: "prime", label: "Prime Video" }, { slug: "disney", label: "Disney+" },
+          { slug: "max", label: "Max (HBO)" }, { slug: "hulu", label: "Hulu" },
+          { slug: "peacock", label: "Peacock" }, { slug: "paramount", label: "Paramount+" }
+        ]
+      },
+      AU: {
+        name: "Australia", flag: "🇦🇺",
+        providers: [
+          { slug: "apple", label: "Apple TV+" }, { slug: "netflix", label: "Netflix" },
+          { slug: "prime", label: "Prime Video" }, { slug: "disney", label: "Disney+" },
+          { slug: "9now", label: "9Now" }, { slug: "iview", label: "ABC iview" },
+          { slug: "stan", label: "Stan" }, { slug: "binge", label: "Binge" }, { slug: "sbs", label: "SBS On Demand" }
+        ]
+      },
+      IE: {
+        name: "Ireland", flag: "🇮🇪",
+        providers: [
+          { slug: "apple", label: "Apple TV+" }, { slug: "netflix", label: "Netflix" },
+          { slug: "prime", label: "Prime Video" }, { slug: "disney", label: "Disney+" },
+          { slug: "rte", label: "RTÉ Player" }, { slug: "now", label: "NOW" }, { slug: "c4", label: "Channel 4" }
+        ]
+      },
+      CA: {
+        name: "Canada", flag: "🇨🇦",
+        providers: [
+          { slug: "apple", label: "Apple TV+" }, { slug: "netflix", label: "Netflix" },
+          { slug: "prime", label: "Prime Video" }, { slug: "disney", label: "Disney+" },
+          { slug: "crave", label: "Crave" }, { slug: "cbc", label: "CBC Gem" }, { slug: "paramount", label: "Paramount+" }
+        ]
+      },
+      FR: {
+        name: "France", flag: "🇫🇷",
+        providers: [
+          { slug: "apple", label: "Apple TV+" }, { slug: "netflix", label: "Netflix" },
+          { slug: "prime", label: "Prime Video" }, { slug: "disney", label: "Disney+" },
+          { slug: "canal", label: "Canal+" }, { slug: "arte", label: "ARTE" },
+          { slug: "francetv", label: "France.tv" }, { slug: "max", label: "Max" }
+        ]
+      },
+      DE: {
+        name: "Germany", flag: "🇩🇪",
+        providers: [
+          { slug: "apple", label: "Apple TV+" }, { slug: "netflix", label: "Netflix" },
+          { slug: "prime", label: "Prime Video" }, { slug: "disney", label: "Disney+" },
+          { slug: "ard", label: "ARD Mediathek" }, { slug: "zdf", label: "ZDF" },
+          { slug: "rtl", label: "RTL+" }, { slug: "wow", label: "WOW" }
+        ]
+      }
+    };
+
+    const GENRE_THEME = {
+      "Thriller":    { bg: "linear-gradient(135deg,#FFE4E4,#FFC8C8)", emoji: "🕵️" },
+      "Sci-Fi":      { bg: "linear-gradient(135deg,#DCEAFF,#C4D9FF)", emoji: "🚀" },
+      "Comedy":      { bg: "linear-gradient(135deg,#FFF3C7,#FFE08A)", emoji: "😂" },
+      "Drama":       { bg: "linear-gradient(135deg,#EDE4FF,#D6C2FF)", emoji: "🎭" },
+      "Crime":       { bg: "linear-gradient(135deg,#FFEAD9,#FFC9A3)", emoji: "🔍" },
+      "Documentary": { bg: "linear-gradient(135deg,#D9F7F4,#A8ECE6)", emoji: "🎥" },
+      "Fantasy":     { bg: "linear-gradient(135deg,#DCFCE7,#A7F3D0)", emoji: "🐺" },
+      "Musical":     { bg: "linear-gradient(135deg,#FFE0EC,#FFB8D4)", emoji: "🎵" },
+      "Action":      { bg: "linear-gradient(135deg,#FEE2E2,#FCA5A5)", emoji: "💥" },
+      "Animation":   { bg: "linear-gradient(135deg,#E0F2FE,#BAE6FD)", emoji: "🎨" }
+    };
+
+    const FALLBACK_ITEMS = [
+      { id: "tv_95396",  type: "tv", airing: false, genre: "Sci-Fi",      score: 88, providers: ["apple"], title: "Severance", status: "2 Seasons Complete", wiki: "Severance_(TV_series)", synopsis: "Employees at a mysterious corporation undergo a surgical procedure that completely separates their work memories from their personal lives." },
+      { id: "tv_95480",  type: "tv", airing: false, genre: "Thriller",    score: 93, providers: ["apple"], title: "Slow Horses", status: "Multiple Seasons Complete", wiki: "Slow_Horses", synopsis: "A darkly comic spy thriller about a team of washed-up MI5 rejects dumped into a dead-end department led by a slovenly, brilliant boss." },
+      { id: "tv_97546",  type: "tv", airing: false, genre: "Comedy",      score: 90, providers: ["apple"], title: "Ted Lasso", status: "4 Seasons Complete", wiki: "Ted_Lasso", synopsis: "A relentlessly optimistic American college football coach is hired to manage a struggling British Premier League soccer team, despite knowing nothing about the sport." },
+      { id: "tv_155537", type: "tv", airing: false, genre: "Crime",       score: 95, providers: ["apple"], title: "Black Bird", status: "Complete (Limited Series)", wiki: "Black_Bird_(miniseries)", synopsis: "Based on a true story, a convicted drug dealer is offered early release if he transfers to a maximum-security prison to befriend and extract a confession from a suspected serial killer." },
+      { id: "tv_114695", type: "tv", airing: false, genre: "Drama",       score: 93, providers: ["apple"], title: "Pachinko", status: "2 Seasons Complete", wiki: "Pachinko_(TV_series)", synopsis: "A sweeping, multi-generational drama following a Korean immigrant family's struggles and resilience across Korea, Japan, and America." },
+      { id: "tv_136311", type: "tv", airing: false, genre: "Comedy",      score: 88, providers: ["apple"], title: "Shrinking", status: "3 Seasons Complete", wiki: "Shrinking_(TV_series)", synopsis: "A grieving therapist starts breaking all the rules by telling his clients brutally honest truths, causing chaotic changes in their lives and his own." },
+      { id: "tv_87917",  type: "tv", airing: false, genre: "Sci-Fi",      score: 85, providers: ["apple"], title: "For All Mankind", status: "5 Seasons Complete", wiki: "For_All_Mankind_(TV_series)", synopsis: "An alternate-history sci-fi drama imagining a world where the Soviet Union beat the US to the moon and the global space race never ended." },
+      { id: "tv_196322", type: "tv", airing: false, genre: "Sci-Fi",      score: 82, providers: ["apple"], title: "Dark Matter", status: "2 Seasons Complete", wiki: "Dark_Matter_(2024_TV_series)", synopsis: "A physicist is abducted into an alternate version of his own life and must navigate a multiverse of realities to get back to his true family." },
+      { id: "tv_125988", type: "tv", airing: false, genre: "Sci-Fi",      score: 76, providers: ["apple"], title: "Silo", status: "2 Seasons Complete", wiki: "Silo_(TV_series)", synopsis: "In a ruined, toxic future, thousands of survivors live in a giant underground silo governed by strict rules—until a sheriff begins questioning what's really outside." },
+      { id: "tv_46518",  type: "tv", airing: false, genre: "Drama",       score: 77, providers: ["apple"], title: "Masters of the Air", status: "Complete (Limited Series)", wiki: "Masters_of_the_Air", synopsis: "A WWII drama following the brotherhood and harrowing daylight bombing raids of the US Air Force's 100th Bomb Group." },
+      { id: "tv_202411", type: "tv", airing: false, genre: "Sci-Fi",      score: 75, providers: ["apple"], title: "Monarch: Legacy of Monsters", status: "2 Seasons Complete", wiki: "Monarch:_Legacy_of_Monsters", synopsis: "After surviving Godzilla's attack on San Francisco, two siblings uncover their family's hidden ties to the secretive organization tracking giant monsters." },
+      { id: "tv_90282",  type: "tv", airing: false, genre: "Drama",       score: 74, providers: ["apple"], title: "The Morning Show", status: "5 Seasons Complete", wiki: "The_Morning_Show_(American_TV_series)", synopsis: "A high-stakes workplace drama pulling back the curtain on the cutthroat politics, scandals, and ego clashes behind a major American morning news program." },
+      { id: "tv_131033", type: "tv", airing: true,  genre: "Comedy",      score: 79, providers: ["apple"], title: "Bad Monkey", status: "S2 Airing Weekly", wiki: "Bad_Monkey_(TV_series)", synopsis: "A former detective demoted to a restaurant health inspector in the Florida Keys stumbles into a bizarre murder conspiracy after a severed arm is fished out of the ocean." },
+      { id: "movie_441130", type: "movie", airing: false, genre: "Fantasy", score: 98, providers: ["apple"], title: "Wolfwalkers", status: "2020 · Animated Fantasy", wiki: "Wolfwalkers", synopsis: "An animated fantasy set in 17th-century Ireland about a young hunter's apprentice who befriends a free-spirited girl rumored to transform into a wolf at night." },
+      { id: "movie_776503", type: "movie", airing: false, genre: "Drama",   score: 91, providers: ["apple"], title: "CODA", status: "2021 · Best Picture Winner", wiki: "CODA_(2021_film)", synopsis: "The only hearing member of a deaf family is torn between keeping her family's struggling fishing business afloat and pursuing her own passion for music." },
+      { id: "movie_466420", type: "movie", airing: false, genre: "Crime",   score: 84, providers: ["apple"], title: "Killers of the Flower Moon", status: "2023 · Crime Epic", wiki: "Killers_of_the_Flower_Moon_(film)", synopsis: "Martin Scorsese's historical crime epic detailing the real-life 1920s murders of wealthy Osage Nation members in Oklahoma over their oil rights." },
+      { id: "movie_910571", type: "movie", airing: false, genre: "Comedy",  score: 83, providers: ["apple"], title: "Flora and Son", status: "2023 · Comedy-Drama", wiki: "Flora_and_Son", synopsis: "A struggling single mother in Dublin rescues a battered guitar from a dumpster and takes online lessons to try to connect with her rebellious teenage son." }
+    ];
+
+    const LOCAL_KEY = "sofamatch_v3";
+    const POSTER_KEY = "sofamatch_posters_v2";
+
+    let db = null;
+    let unsubRoom = null;
+    let cloudStatus = "connecting";
+    let cloudReason = "Initializing Firebase...";
+    let catalogSource = "Built-in Starter Catalog";
+    let catalogUpdatedAt = "";
+    let allRegionItems = [...FALLBACK_ITEMS];
+    let posters = {};
+    let historyStack = [];
+    let lobbyMode = "create";
+    let pickedLobbyIcon = "🦊";
+    let pickedEditIcon = "🦊";
+    let draftLobbyCountry = "GB";
+    let draftLobbyProviders = ["apple", "netflix", "bbc", "c4"];
+    let draftEditCountry = "GB";
+    let draftEditProviders = ["apple"];
+    let wlVibe = "drop";
+    let lastPngDataUrl = "";
+    let lookedUpRoomData = null;
+
+    let state = {
+      roomCode: "",
+      mySlot: "p1",
+      view: "swipe",
+      swipeType: "all",
+      swipeGenre: "All",
+      swipeProvider: "all",
+      browseCat: "all",
+      browseFilter: "all",
+      browseSearch: "",
+      browseSort: "score",
+      config: { country: "GB", providers: ["apple", "netflix", "prime", "bbc", "c4"] },
+      savedTitles: {},
+      p1: { name: "Player 1", icon: "🦊", votes: {} },
+      p2: { name: "", icon: "🐙", votes: {} }
+    };
+
+    function guessCountry() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz.includes("London")) return "GB";
+        if (tz.includes("Dublin")) return "IE";
+        if (tz.includes("Australia") || tz.includes("Sydney") || tz.includes("Melbourne")) return "AU";
+        if (tz.includes("Paris")) return "FR";
+        if (tz.includes("Berlin")) return "DE";
+        if (tz.includes("Toronto") || tz.includes("Vancouver")) return "CA";
+        if (tz.includes("America/")) return "US";
+      } catch (e) {}
+      return "GB";
+    }
+
+    function myProfile() { return state[state.mySlot]; }
+    function partnerSlot() { return state.mySlot === "p1" ? "p2" : "p1"; }
+    function partnerProfile() { return state[partnerSlot()]; }
+    function getVote(slot, id) { return Number((state[slot].votes || {})[String(id)] || 0); }
+    function isLiked(slot, id) { const v = getVote(slot, id); return v === 1 || v === 2; }
+    function isWatched(slot, id) { return getVote(slot, id) === 3; }
+    function isMatch(id) { return isLiked("p1", id) && isLiked("p2", id); }
+    function isDoubleMust(id) { return getVote("p1", id) === 2 && getVote("p2", id) === 2; }
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+    function scoreClass(s) { return s === null || s === undefined ? "sc-tbd" : s >= 85 ? "sc-high" : s >= 75 ? "sc-good" : s >= 65 ? "sc-mid" : "sc-low"; }
+
+    function trailerUrl(item) {
+      if (item.trailerKey) return `https://www.youtube.com/watch?v=${encodeURIComponent(item.trailerKey)}`;
+      return "https://www.youtube.com/results?search_query=" + encodeURIComponent(item.title + " official trailer");
+    }
+
+    function providerLabel(slug) {
+      const reg = REGIONS_META[state.config.country] || REGIONS_META.GB;
+      const found = reg.providers.find(p => p.slug === slug);
+      return found ? found.label : slug.toUpperCase();
+    }
+
+    function getActiveItems() {
+      const wanted = state.config.providers || [];
+      if (!wanted.length) return allRegionItems;
+      const filtered = allRegionItems.filter(it => (it.providers || []).some(p => wanted.includes(p)));
+      return filtered.length ? filtered : allRegionItems;
+    }
+
+    function getItemById(id) {
+      const live = allRegionItems.find(i => String(i.id) === String(id));
+      if (live) return live;
+      const snap = (state.savedTitles || {})[String(id)];
+      if (snap) return { ...snap, unavailable: true };
+      return null;
+    }
+
+    function getAllMatchedItems() {
+      const ids = new Set([
+        ...Object.keys(state.p1.votes || {}),
+        ...Object.keys(state.p2.votes || {})
+      ]);
+      const out = [];
+      for (const id of ids) {
+        if (isMatch(id)) {
+          const item = getItemById(id);
+          if (item) out.push(item);
+        }
+      }
+      return out.sort((a, b) => (isDoubleMust(b.id) ? 1 : 0) - (isDoubleMust(a.id) ? 1 : 0) || (b.rtScore || b.score || 0) - (a.rtScore || a.score || 0));
+    }
+
+    function getAllWatchedItems() {
+      const ids = new Set([
+        ...Object.keys(state.p1.votes || {}),
+        ...Object.keys(state.p2.votes || {})
+      ]);
+      const out = [];
+      for (const id of ids) {
+        if (isWatched("p1", id) || isWatched("p2", id)) {
+          const item = getItemById(id);
+          if (item) out.push(item);
+        }
+      }
+      return out;
+    }
+
+    function countMatches() { return getAllMatchedItems().length; }
+    function countWatched() { return getAllWatchedItems().length; }
+    function countLiked(slot) { return Object.keys(state[slot].votes || {}).filter(id => isLiked(slot, id)).length; }
+
+    function snapshotTitle(item) {
+      if (!item) return null;
+      const snap = {
+        id: item.id, type: item.type, title: item.title, genre: item.genre,
+        score: item.score, rtScore: item.rtScore || null, status: item.status,
+        synopsis: item.synopsis, poster: item.poster || posters[item.id] || "",
+        trailerKey: item.trailerKey || "", providers: item.providers || []
+      };
+      state.savedTitles[String(item.id)] = snap;
+      return snap;
+    }
+
+    function genRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify({
+          roomCode: state.roomCode, mySlot: state.mySlot, config: state.config,
+          savedTitles: state.savedTitles, p1: state.p1, p2: state.p2
+        }));
+      } catch (e) {}
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        if (d.roomCode) state.roomCode = d.roomCode;
+        if (d.mySlot === "p1" || d.mySlot === "p2") state.mySlot = d.mySlot;
+        if (d.config) state.config = d.config;
+        if (d.savedTitles) state.savedTitles = d.savedTitles;
+        if (d.p1) state.p1 = d.p1;
+        if (d.p2) state.p2 = d.p2;
+        return Boolean(d.roomCode && d[state.mySlot] && d[state.mySlot].name);
+      } catch (e) { return false; }
+    }
+
+    function updateUrlRoom(code) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("room", code);
+        url.hash = "";
+        window.history.replaceState({}, "", url.toString());
+      } catch (e) {}
+    }
+
+    async function loadRegionalCatalog(countryCode) {
+      const cc = REGIONS_META[countryCode] ? countryCode : "GB";
+      try {
+        const res = await fetch(`data/${cc}.json?v=${Math.floor(Date.now() / 3600000)}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json && Array.isArray(json.items) && json.items.length > 0) {
+            allRegionItems = json.items;
+            catalogSource = `Live Weekly TMDB Catalog (${json.flag || ""} ${json.countryName || cc} · ${json.items.length} titles)`;
+            catalogUpdatedAt = json.updatedAt ? new Date(json.updatedAt).toLocaleDateString() : "";
+            renderMain();
+            return true;
+          }
+        }
+      } catch (e) {}
+      allRegionItems = [...FALLBACK_ITEMS];
+      catalogSource = "Built-in Starter Catalog (run the GitHub Action once to populate full regional streaming libraries)";
+      catalogUpdatedAt = "";
+      renderMain();
+      hydrateFallbackPosters();
+      return false;
+    }
+
+    function encodeBackup() {
+      const payload = {
+        r: state.roomCode,
+        c: state.config,
+        p1: { n: state.p1.name, i: state.p1.icon, v: state.p1.votes },
+        p2: { n: state.p2.name, i: state.p2.icon, v: state.p2.votes }
+      };
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      return "SM3-" + b64;
+    }
+
+    function decodeBackup(text) {
+      const m = String(text || "").match(/SM3-([A-Za-z0-9_-]+)/);
+      if (!m) return null;
+      try {
+        let b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        return JSON.parse(decodeURIComponent(escape(atob(b64))));
+      } catch (e) { return null; }
+    }
+
+    function getActiveFirebaseConfig() {
+      if (typeof firebaseConfig !== "undefined" && firebaseConfig && firebaseConfig.apiKey) return firebaseConfig;
+      if (window.SOFAMATCH_FIREBASE_CONFIG && window.SOFAMATCH_FIREBASE_CONFIG.apiKey) return window.SOFAMATCH_FIREBASE_CONFIG;
+      return null;
+    }
+
+    function isFirebaseConfigured() {
+      const cfg = getActiveFirebaseConfig();
+      return Boolean(cfg && cfg.apiKey && !cfg.apiKey.includes("PASTE_YOUR"));
+    }
+
+    async function initFirebase() {
+      if (!isFirebaseConfigured()) {
+        cloudStatus = "local";
+        cloudReason = "Firebase config has not been pasted into firebase-config.js yet. Edit firebase-config.js in GitHub to enable real-time multi-user sync.";
+        renderHeader();
+        return false;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(getActiveFirebaseConfig());
+        await firebase.auth().signInAnonymously();
+        db = firebase.firestore();
+        cloudReason = "Authenticated with Firebase.";
+        return true;
+      } catch (err) {
+        cloudStatus = "local";
+        cloudReason = "Firebase auth failed: " + (err && err.message ? err.message : String(err)) + ". Check that Anonymous Auth is enabled and your GitHub Pages domain is in Authorized Domains.";
+        renderHeader();
+        return false;
+      }
+    }
+
+    function subscribeRoom(code) {
+      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+      if (!db || !code) return;
+      cloudStatus = "connecting";
+      renderHeader();
+
+      const ref = db.collection("watchlist_rooms").doc(code);
+      unsubRoom = ref.onSnapshot(snap => {
+        cloudStatus = "live";
+        cloudReason = "Connected in real time to Firebase Firestore for room " + code + ".";
+        if (snap.exists) {
+          const data = snap.data();
+          const prevMatches = countMatches();
+          const prevCountry = state.config.country;
+          if (data.config && data.config.country) state.config = data.config;
+          if (data.savedTitles) state.savedTitles = { ...state.savedTitles, ...data.savedTitles };
+          if (data.p1) state.p1 = { name: data.p1.name || "Player 1", icon: data.p1.icon || "🦊", votes: data.p1.votes || {} };
+          if (data.p2) state.p2 = { name: data.p2.name || "", icon: data.p2.icon || "🐙", votes: data.p2.votes || {} };
+          saveLocal();
+          if (state.config.country !== prevCountry) loadRegionalCatalog(state.config.country);
+          if (countMatches() > prevMatches) {
+            fireConfetti(window.innerWidth / 2, window.innerHeight / 3, 95);
+            showToast("🎉 New SofaMatch synced live!");
+          }
+        }
+        renderMain();
+      }, err => {
+        cloudStatus = "local";
+        cloudReason = "Firestore error: " + (err && err.message ? err.message : String(err)) + ". Verify your Firestore Security Rules were published.";
+        renderHeader();
+      });
+    }
+
+    async function pushToCloud(includeConfig = false, newSnapshotItem = null) {
+      saveLocal();
+      if (!db || !state.roomCode) return;
+      try {
+        const ref = db.collection("watchlist_rooms").doc(state.roomCode);
+        const slotPayload = {
+          updatedAt: new Date().toISOString()
+        };
+        slotPayload[state.mySlot] = {
+          name: myProfile().name,
+          icon: myProfile().icon,
+          votes: myProfile().votes || {}
+        };
+        const fields = [state.mySlot, "updatedAt"];
+        if (includeConfig) {
+          slotPayload.config = state.config;
+          fields.push("config");
+        }
+        // Replace ONLY this player's slot atomically so undos/resets sync cleanly without touching partner's slot
+        await ref.set(slotPayload, { mergeFields: fields });
+
+        if (newSnapshotItem) {
+          const snapObj = { savedTitles: {} };
+          snapObj.savedTitles[String(newSnapshotItem.id)] = newSnapshotItem;
+          await ref.set(snapObj, { merge: true });
+        }
+      } catch (err) {
+        cloudStatus = "local";
+        cloudReason = "Write error: " + (err && err.message ? err.message : String(err));
+        renderHeader();
+      }
+    }
+
+    async function reconnectCloud() {
+      closeModal("diag-overlay");
+      const ok = await initFirebase();
+      if (ok && state.roomCode) {
+        subscribeRoom(state.roomCode);
+        await pushToCloud(true);
+        showToast("☁️ Cloud sync connected!");
+      } else openDiagModal();
+    }
+
+    function loadPosterCache() {
+      try { posters = JSON.parse(localStorage.getItem(POSTER_KEY) || "{}"); } catch (e) { posters = {}; }
+    }
+    async function hydrateFallbackPosters() {
+      for (const it of FALLBACK_ITEMS) {
+        if (it.poster || posters[it.id]) continue;
+        let url = null;
+        if (it.type === "tv") {
+          try {
+            const r = await fetch("https://api.tvmaze.com/singlesearch/shows?q=" + encodeURIComponent(it.title));
+            if (r.ok) { const d = await r.json(); if (d && d.image) url = d.image.original || d.image.medium; }
+          } catch (e) {}
+        }
+        if (!url && it.wiki) {
+          try {
+            const r = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + it.wiki);
+            if (r.ok) { const d = await r.json(); if (d && d.thumbnail) url = d.thumbnail.source.replace(/\/\d+px-/, "/600px-"); }
+          } catch (e) {}
+        }
+        if (url) {
+          posters[it.id] = url;
+          try { localStorage.setItem(POSTER_KEY, JSON.stringify(posters)); } catch (e) {}
+          document.querySelectorAll(`img[data-poster-id="${it.id}"]`).forEach(img => { img.src = url; img.style.opacity = "1"; });
+        }
+      }
+    }
+
+    function posterMarkup(item, wrapClass) {
+      const th = GENRE_THEME[item.genre] || GENRE_THEME["Drama"];
+      const imgUrl = item.poster || posters[item.id] || "";
+      const typeLabel = item.type === "movie" ? "🎬 Movie" : item.airing ? '<span class="pulse-dot"></span> Airing' : "📺 Series";
+      const displayScore = item.rtScore ? `🍅 ${item.rtScore}%` : item.score ? `⭐ ${item.score}%` : "⏳ New";
+      const numScore = item.rtScore || item.score || null;
+
+      return `
+        <div class="${wrapClass}">
+          <div class="poster-fallback" style="background:${th.bg}">
+            <div class="pf-emoji">${th.emoji}</div>
+            <div class="pf-genre">${esc(item.genre)}</div>
+          </div>
+          <img class="poster-img" data-poster-id="${esc(item.id)}" src="${esc(imgUrl)}" alt="${esc(item.title)}" style="opacity:${imgUrl ? 1 : 0}" onerror="this.style.opacity='0'" />
+          <div class="poster-type">${typeLabel}</div>
+          <div class="poster-score ${scoreClass(numScore)}">${displayScore}</div>
+        </div>
+      `;
+    }
+
+    function providerBadgesHtml(item) {
+      if (item.unavailable) return `<div class="prov-row"><span class="prov-tag prov-missing">Not currently in selected services</span></div>`;
+      const provs = (item.providers || []).slice(0, 4);
+      if (!provs.length) return "";
+      return `<div class="prov-row">${provs.map(p => `<span class="prov-tag">${esc(providerLabel(p))}</span>`).join("")}</div>`;
+    }
+
+    function renderHeader() {
+      const p = myProfile();
+      const pp = document.getElementById("profile-pill");
+      pp.textContent = `${p.icon} ${p.name || "Set Name"} ✏️`;
+      pp.className = "pill-status " + (state.mySlot === "p1" ? "status-p1" : "status-p2");
+
+      const reg = REGIONS_META[state.config.country] || REGIONS_META.GB;
+      const srvCnt = (state.config.providers || []).length;
+      document.getElementById("region-pill").textContent = `${reg.flag} ${state.config.country} · ${srvCnt} app${srvCnt === 1 ? "" : "s"} ⚙️`;
+
+      const sp = document.getElementById("sync-pill");
+      if (cloudStatus === "live") {
+        sp.textContent = `☁️ Live · ${state.roomCode}`;
+        sp.className = "pill-status status-live";
+      } else if (cloudStatus === "connecting") {
+        sp.textContent = "⏳ Connecting...";
+        sp.className = "pill-status status-local";
+      } else {
+        sp.textContent = `⚠️ Local Only${state.roomCode ? " · " + state.roomCode : ""}`;
+        sp.className = "pill-status status-local";
+      }
+
+      document.getElementById("cnt-left").textContent = getSwipeQueue().length;
+      document.getElementById("cnt-total").textContent = getActiveItems().length;
+      document.getElementById("cnt-matches").textContent = countMatches();
+      document.getElementById("cnt-watched").textContent = countWatched();
+    }
+
+    function setView(v) {
+      state.view = v;
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+      renderMain();
+    }
+
+    function renderMain() {
+      renderHeader();
+      if (state.view === "swipe") renderSwipeView();
+      else if (state.view === "browse") renderBrowseView();
+      else if (state.view === "watchlist") renderWatchlistView();
+      else renderWatchedView();
+    }
+
+    // 4-WAY SWIPE DECK
+    function getSwipeQueue() {
+      return getActiveItems().filter(it => {
+        if (getVote(state.mySlot, it.id) !== 0) return false;
+        if (state.swipeType !== "all" && it.type !== state.swipeType) return false;
+        if (state.swipeGenre !== "All" && it.genre !== state.swipeGenre) return false;
+        if (state.swipeProvider !== "all" && !(it.providers || []).includes(state.swipeProvider)) return false;
+        return true;
+      });
+    }
+
+    function setSwipeType(t) { state.swipeType = t; renderMain(); }
+    function setSwipeGenre(g) { state.swipeGenre = g; renderMain(); }
+    function setSwipeProvider(p) { state.swipeProvider = p; renderMain(); }
+
+    function renderSwipeView() {
+      const queue = getSwipeQueue();
+      const active = getActiveItems();
+      const genres = ["All", ...Array.from(new Set(active.map(i => i.genre))).sort()];
+      const activeProvs = state.config.providers || [];
+      const area = document.getElementById("main-area");
+
+      const filterHtml = `
+        <div class="chip-row" style="justify-content:center;">
+          <button class="chip ${state.swipeType === "all" ? "active" : ""}" onclick="setSwipeType('all')">All Types</button>
+          <button class="chip ${state.swipeType === "tv" ? "active" : ""}" onclick="setSwipeType('tv')">📺 TV Series</button>
+          <button class="chip ${state.swipeType === "movie" ? "active" : ""}" onclick="setSwipeType('movie')">🎬 Movies</button>
+          ${activeProvs.length > 1 ? `<span style="opacity:0.35">|</span>
+            <button class="chip ${state.swipeProvider === "all" ? "active" : ""}" onclick="setSwipeProvider('all')">All Apps</button>
+            ${activeProvs.map(p => `<button class="chip ${state.swipeProvider === p ? "active" : ""}" onclick="setSwipeProvider('${p}')">${esc(providerLabel(p))}</button>`).join("")}` : ""}
+        </div>
+        <div class="chip-row" style="justify-content:center;">
+          ${genres.slice(0, 10).map(g => `<button class="chip ${state.swipeGenre === g ? "active" : ""}" onclick="setSwipeGenre('${g}')">${g}</button>`).join("")}
+        </div>
+      `;
+
+      if (!queue.length) {
+        area.innerHTML = filterHtml + `
+          <div class="empty-card" style="max-width:540px; margin:14px auto;">
+            <div style="font-size:2.8rem; margin-bottom:8px;">🎉</div>
+            <h2 style="font-size:1.6rem; margin-bottom:6px;">You've swiped through this deck!</h2>
+            <p style="color:var(--ink-soft); font-weight:600; margin-bottom:16px;">Check your Mutual Matches, add more streaming services in Region Settings, or invite your partner.</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-coral" onclick="setView('watchlist')">🍿 Our Future Watchlist</button>
+              <button class="btn btn-mint" onclick="openRegionModal()">🌍 Add More Services</button>
+              <button class="btn" onclick="resetMySwipes()">🔄 Reset My Votes</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const top = queue[0];
+      const next = queue[1];
+      const partner = partnerProfile();
+      const pVote = getVote(partnerSlot(), top.id);
+      let partnerHint = "";
+      if (partner.name) {
+        if (pVote === 3) {
+          partnerHint = `<div class="partner-tag partner-watched">✅ ${esc(partner.icon)} ${esc(partner.name)} has already watched this</div>`;
+        } else if (pVote === 2 || pVote === 1) {
+          partnerHint = `<div class="partner-tag" style="background:${partnerSlot() === "p1" ? "var(--mint-soft)" : "var(--violet-soft)"}">${esc(partner.icon)} ${esc(partner.name)}: ${pVote === 2 ? "🔥 Must Watch" : "👀 Maybe"}</div>`;
+        }
+      }
+
+      area.innerHTML = filterHtml + `
+        <div class="swipe-shell">
+          <div id="c-top" class="compass-bar-h compass-top">↑ SWIPE UP — 👀 <strong>MAYBE</strong> (Save for Later)</div>
+
+          <div class="mobile-compass">
+            <div id="mc-left" class="mc-pill mc-left">← ✕ PASS</div>
+            <div id="mc-up" class="mc-pill mc-up">↑ 👀 MAYBE</div>
+            <div id="mc-down" class="mc-pill mc-down">↓ ✅ SEEN</div>
+            <div id="mc-right" class="mc-pill mc-right">→ 🔥 MUST</div>
+          </div>
+
+          <div class="deck-arena">
+            <div id="c-left" class="compass-side compass-left">
+              <span class="dir-arrow">←</span>
+              <span class="dir-main">✕ PASS</span>
+              <span class="dir-sub">Swipe Left to Skip</span>
+            </div>
+
+            <div class="deck-stage" id="deck-stage">
+              ${next ? `
+                <div class="swipe-card peek">
+                  ${posterMarkup(next, "card-poster-wrap")}
+                  <div class="swipe-body"><h3>${esc(next.title)}</h3><div class="swipe-meta">${esc(next.status)}</div></div>
+                </div>
+              ` : ""}
+              <div class="swipe-card top" id="active-card">
+                <div id="st-must" class="stamp stamp-must">MUST WATCH 🔥</div>
+                <div id="st-pass" class="stamp stamp-pass">PASS ✕</div>
+                <div id="st-maybe" class="stamp stamp-maybe">MAYBE 👀</div>
+                <div id="st-watched" class="stamp stamp-watched">WATCHED ✅</div>
+                ${posterMarkup(top, "card-poster-wrap")}
+                <div class="swipe-body">
+                  <h3>${esc(top.title)}</h3>
+                  <div class="swipe-meta">${esc(top.genre)} · ${esc(top.status)}</div>
+                  ${providerBadgesHtml(top)}
+                  <p class="swipe-syn">${esc(top.synopsis)}</p>
+                  ${partnerHint}
+                  <div class="swipe-footer">
+                    <span style="font-size:0.74rem; font-weight:800; color:var(--ink-soft);">${queue.length} left in deck</span>
+                    <a class="btn btn-cobalt" style="padding:6px 11px; font-size:0.77rem;" href="${trailerUrl(top)}" target="_blank" rel="noopener noreferrer" onpointerdown="event.stopPropagation()">▶ Watch Trailer</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="c-right" class="compass-side compass-right">
+              <span class="dir-arrow">→</span>
+              <span class="dir-main">🔥 MUST WATCH</span>
+              <span class="dir-sub">Swipe Right to Pick</span>
+            </div>
+          </div>
+
+          <div id="c-bottom" class="compass-bar-h compass-bottom">↓ SWIPE DOWN — ✅ <strong>WATCHED</strong> (Already Seen It)</div>
+
+          <div class="swipe-controls">
+            <button class="s-btn s-pass" onclick="swipeAction('left')"><span>← ✕ Pass</span><span class="s-hint">Skip</span></button>
+            <button class="s-btn s-watched" onclick="swipeAction('down')"><span>↓ ✅ Watched</span><span class="s-hint">Seen It</span></button>
+            <button class="s-btn s-undo" onclick="undoSwipe()"><span>↩ Undo</span><span class="s-hint">Key Z</span></button>
+            <button class="s-btn s-maybe" onclick="swipeAction('up')"><span>↑ 👀 Maybe</span><span class="s-hint">Later</span></button>
+            <button class="s-btn s-must" onclick="swipeAction('right')"><span>→ 🔥 Must</span><span class="s-hint">Love It</span></button>
+          </div>
+        </div>
+      `;
+
+      bindCardDrag(top);
+    }
+
+    function bindCardDrag(item) {
+      const card = document.getElementById("active-card");
+      if (!card) return;
+      let startX = 0, startY = 0, dx = 0, dy = 0, dragging = false;
+
+      const setLit = (dir) => {
+        const map = {
+          left: ["c-left", "mc-left"],
+          right: ["c-right", "mc-right"],
+          up: ["c-top", "mc-up"],
+          down: ["c-bottom", "mc-down"]
+        };
+        ["c-left","c-right","c-top","c-bottom","mc-left","mc-right","mc-up","mc-down"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove("lit");
+        });
+        if (dir && map[dir]) map[dir].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add("lit");
+        });
+      };
+
+      card.addEventListener("pointerdown", e => {
+        if (e.target.closest("a, button")) return;
+        dragging = true; startX = e.clientX; startY = e.clientY;
+        card.classList.add("dragging");
+        card.setPointerCapture(e.pointerId);
+      });
+
+      card.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        dx = e.clientX - startX;
+        dy = e.clientY - startY;
+        card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.06}deg)`;
+
+        const horiz = Math.abs(dx) > Math.abs(dy);
+        document.getElementById("st-must").style.opacity    = horiz && dx > 25 ? Math.min(1, dx / 90) : 0;
+        document.getElementById("st-pass").style.opacity    = horiz && dx < -25 ? Math.min(1, -dx / 90) : 0;
+        document.getElementById("st-maybe").style.opacity   = !horiz && dy < -25 ? Math.min(1, -dy / 85) : 0;
+        document.getElementById("st-watched").style.opacity = !horiz && dy > 25 ? Math.min(1, dy / 85) : 0;
+
+        if (horiz && dx > 55) setLit("right");
+        else if (horiz && dx < -55) setLit("left");
+        else if (!horiz && dy < -55) setLit("up");
+        else if (!horiz && dy > 55) setLit("down");
+        else setLit(null);
+      });
+
+      card.addEventListener("pointerup", () => {
+        if (!dragging) return;
+        dragging = false;
+        card.classList.remove("dragging");
+        setLit(null);
+
+        const horiz = Math.abs(dx) > Math.abs(dy);
+        if (horiz && dx > 85) commitSwipe(item, "right");
+        else if (horiz && dx < -85) commitSwipe(item, "left");
+        else if (!horiz && dy < -75) commitSwipe(item, "up");
+        else if (!horiz && dy > 75) commitSwipe(item, "down");
+        else {
+          card.style.transform = "";
+          ["st-must","st-pass","st-maybe","st-watched"].forEach(id => document.getElementById(id).style.opacity = 0);
+        }
+        dx = 0; dy = 0;
+      });
+    }
+
+    function swipeAction(dir) {
+      const queue = getSwipeQueue();
+      if (!queue.length) return;
+      commitSwipe(queue[0], dir);
+    }
+
+    function commitSwipe(item, dir) {
+      const card = document.getElementById("active-card");
+      const val = dir === "right" ? 2 : dir === "up" ? 1 : dir === "down" ? 3 : -1;
+      if (card) {
+        if (dir === "right") card.style.transform = "translate(520px, -20px) rotate(22deg)";
+        if (dir === "left")  card.style.transform = "translate(-520px, -20px) rotate(-22deg)";
+        if (dir === "up")    card.style.transform = "translate(0px, -520px) scale(0.9)";
+        if (dir === "down")  card.style.transform = "translate(0px, 520px) scale(0.9)";
+        card.style.opacity = "0";
+      }
+
+      const prevVote = getVote(state.mySlot, item.id);
+      const wasMatch = isMatch(item.id);
+      historyStack.push({ id: item.id, prev: prevVote });
+      myProfile().votes[String(item.id)] = val;
+      const snap = (val === 1 || val === 2 || val === 3) ? snapshotTitle(item) : null;
+      pushToCloud(false, snap);
+
+      setTimeout(() => {
+        renderMain();
+        if (!wasMatch && isMatch(item.id)) showMatchModal(item);
+        else if (dir === "down") showToast(`✅ Marked "${item.title}" as Watched`);
+      }, 210);
+    }
+
+    function undoSwipe() {
+      if (!historyStack.length) { showToast("Nothing to undo yet!"); return; }
+      const last = historyStack.pop();
+      if (last.prev === 0) delete myProfile().votes[String(last.id)];
+      else myProfile().votes[String(last.id)] = last.prev;
+      pushToCloud(false);
+      renderMain();
+      showToast("↩ Undid last swipe");
+    }
+
+    function resetMySwipes() {
+      if (!confirm("Clear all of your own votes so you can swipe again? (Your partner's votes stay untouched.)")) return;
+      myProfile().votes = {};
+      historyStack = [];
+      pushToCloud(false);
+      renderMain();
+      showToast("Your votes have been reset!");
+    }
+
+    function toggleGridVote(id, val, evt) {
+      const item = getItemById(id);
+      const cur = getVote(state.mySlot, id);
+      const wasMatch = isMatch(id);
+      let snap = null;
+      if (cur === val) delete myProfile().votes[String(id)];
+      else {
+        myProfile().votes[String(id)] = val;
+        if (val > 0 && item) snap = snapshotTitle(item);
+      }
+      pushToCloud(false, snap);
+      renderMain();
+      if (!wasMatch && isMatch(id)) {
+        fireConfetti(evt ? evt.clientX : window.innerWidth / 2, evt ? evt.clientY : window.innerHeight / 2, 95);
+        showToast(isDoubleMust(id) ? "🔥 Double Must-Watch SofaMatch!" : "★ Mutual SofaMatch!");
+      }
+    }
+
+    function renderGridCard(item) {
+      const mv = getVote(state.mySlot, item.id);
+      const pv = getVote(partnerSlot(), item.id);
+      const partner = partnerProfile();
+      const matched = isMatch(item.id);
+      const dbl = isDoubleMust(item.id);
+      const safeId = esc(item.id);
+
+      let pTag = "";
+      if (partner.name && pv > 0) {
+        if (pv === 3) pTag = `<div class="partner-tag partner-watched">✅ ${esc(partner.icon)} ${esc(partner.name)} already watched this</div>`;
+        else pTag = `<div class="partner-tag" style="background:${partnerSlot() === "p1" ? "var(--mint-soft)" : "var(--violet-soft)"}">${esc(partner.icon)} ${esc(partner.name)}: ${pv === 2 ? "🔥 Must Watch" : "👀 Maybe"}</div>`;
+      }
+
+      return `
+        <article class="g-card ${matched ? "is-match" : ""} ${mv === 3 ? "is-watched" : ""}">
+          ${posterMarkup(item, "grid-poster-wrap")}
+          <div class="g-body">
+            ${matched ? `<div class="match-tag">${dbl ? "🔥 Double Must-Watch!" : "★ Mutual Match!"}</div>` : ""}
+            <h3 class="g-title">${esc(item.title)}</h3>
+            <div class="g-meta">${esc(item.genre)} · ${esc(item.status)}</div>
+            ${providerBadgesHtml(item)}
+            <p class="g-syn">${esc(item.synopsis)}</p>
+            ${pTag}
+            <div class="g-actions">
+              <button class="v-btn ${mv === 2 ? "must-on" : ""}" onclick="toggleGridVote('${safeId}', 2, event)">🔥 Must</button>
+              <button class="v-btn ${mv === 1 ? "maybe-on" : ""}" onclick="toggleGridVote('${safeId}', 1, event)">👀 Maybe</button>
+              <button class="v-btn ${mv === 3 ? "watched-on" : ""}" onclick="toggleGridVote('${safeId}', 3, event)">✅ Seen</button>
+              <a class="v-btn" style="background:var(--cobalt-soft);" href="${trailerUrl(item)}" target="_blank" rel="noopener noreferrer">▶ Trailer</a>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function setBrowseCat(c) { state.browseCat = c; renderBrowseView(); }
+    function setBrowseFilter(f) { state.browseFilter = f; renderBrowseView(); }
+
+    function renderBrowseView() {
+      const area = document.getElementById("main-area");
+      const active = getActiveItems();
+      const pName = partnerProfile().name || "Partner";
+      const q = (state.browseSearch || "").toLowerCase();
+
+      let list = active.filter(it => {
+        if (state.browseCat === "tv" && it.type !== "tv") return false;
+        if (state.browseCat === "movie" && it.type !== "movie") return false;
+        if (state.browseFilter === "mine" && !isLiked(state.mySlot, it.id)) return false;
+        if (state.browseFilter === "partner" && !isLiked(partnerSlot(), it.id)) return false;
+        if (state.browseFilter === "unvoted" && getVote(state.mySlot, it.id) !== 0) return false;
+        if (q && !(it.title.toLowerCase().includes(q) || (it.synopsis || "").toLowerCase().includes(q) || (it.genre || "").toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (state.browseSort === "matches") {
+          const ma = isDoubleMust(a.id) ? 3 : isMatch(a.id) ? 2 : 0;
+          const mb = isDoubleMust(b.id) ? 3 : isMatch(b.id) ? 2 : 0;
+          if (mb !== ma) return mb - ma;
+        }
+        if (state.browseSort === "title") return a.title.localeCompare(b.title);
+        return (b.rtScore || b.score || 0) - (a.rtScore || a.score || 0);
+      });
+
+      const toolbar = `
+        <div class="browse-toolbar">
+          <div class="chip-row" style="margin:0;">
+            <button class="chip ${state.browseCat === "all" ? "active" : ""}" onclick="setBrowseCat('all')">All (${active.length})</button>
+            <button class="chip ${state.browseCat === "tv" ? "active" : ""}" onclick="setBrowseCat('tv')">📺 TV Series</button>
+            <button class="chip ${state.browseCat === "movie" ? "active" : ""}" onclick="setBrowseCat('movie')">🎬 Movies</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input class="input-box" type="search" placeholder="Search titles, genre, plot..." value="${esc(state.browseSearch)}" oninput="state.browseSearch=this.value; renderBrowseView();" />
+            <select class="select-box" onchange="state.browseSort=this.value; renderBrowseView();">
+              <option value="score" ${state.browseSort === "score" ? "selected" : ""}>Sort: Top Rated</option>
+              <option value="matches" ${state.browseSort === "matches" ? "selected" : ""}>Sort: Matches First</option>
+              <option value="title" ${state.browseSort === "title" ? "selected" : ""}>Sort: A → Z</option>
+            </select>
+          </div>
+        </div>
+        <div class="chip-row">
+          <button class="chip ${state.browseFilter === "all" ? "active" : ""}" onclick="setBrowseFilter('all')">Everyone</button>
+          <button class="chip ${state.browseFilter === "mine" ? "active" : ""}" onclick="setBrowseFilter('mine')">My Picks (${countLiked(state.mySlot)})</button>
+          <button class="chip ${state.browseFilter === "partner" ? "active" : ""}" onclick="setBrowseFilter('partner')">${esc(pName)}'s Picks (${countLiked(partnerSlot())})</button>
+          <button class="chip ${state.browseFilter === "unvoted" ? "active" : ""}" onclick="setBrowseFilter('unvoted')">Not Yet Voted</button>
+        </div>
+      `;
+
+      if (!list.length) {
+        area.innerHTML = toolbar + `<div class="empty-card"><div style="font-size:2.4rem;">🔎</div><h3>No titles match that filter</h3></div>`;
+        return;
+      }
+
+      const compTv = list.filter(i => i.type === "tv" && !i.airing);
+      const airTv = list.filter(i => i.type === "tv" && i.airing);
+      const movies = list.filter(i => i.type === "movie");
+      let sections = "";
+      if (compTv.length) sections += `<div class="sec-head"><span class="sec-pill" style="background:var(--mint-soft)">Binge-Ready</span><h2>TV Series (${compTv.length})</h2></div><div class="grid">${compTv.map(renderGridCard).join("")}</div>`;
+      if (airTv.length) sections += `<div class="sec-head"><span class="sec-pill" style="background:var(--tangerine-soft)">Airing Weekly</span><h2>Currently Airing / Mid-Season (${airTv.length})</h2></div><div class="grid">${airTv.map(renderGridCard).join("")}</div>`;
+      if (movies.length) sections += `<div class="sec-head"><span class="sec-pill" style="background:var(--violet-soft)">Film Night</span><h2>Movies (${movies.length})</h2></div><div class="grid">${movies.map(renderGridCard).join("")}</div>`;
+      area.innerHTML = toolbar + sections;
+    }
+
+    function renderWatchedView() {
+      const area = document.getElementById("main-area");
+      const items = getAllWatchedItems();
+      if (!items.length) {
+        area.innerHTML = `
+          <div class="empty-card" style="max-width:520px; margin:12px auto;">
+            <div style="font-size:2.6rem; margin-bottom:8px;">✅</div>
+            <h2 style="font-size:1.55rem; margin-bottom:6px;">No watched shows yet</h2>
+            <p style="color:var(--ink-soft); font-weight:600;">Swipe down (↓) on any card you've already seen, or tap <strong>✅ Seen</strong> on a matched show once you finish it together.</p>
+          </div>
+        `;
+        return;
+      }
+      area.innerHTML = `
+        <div class="sec-head"><span class="sec-pill" style="background:var(--sky-soft)">Seen It</span><h2>Watched Archive (${items.length})</h2></div>
+        <div class="grid">${items.map(renderGridCard).join("")}</div>
+      `;
+    }
+
+    function renderWatchlistView() {
+      const area = document.getElementById("main-area");
+      const matches = getAllMatchedItems();
+
+      if (!matches.length) {
+        area.innerHTML = `
+          <div class="empty-card" style="max-width:540px; margin:10px auto;">
+            <div style="font-size:2.8rem; margin-bottom:8px;">🍿</div>
+            <h2 style="font-size:1.65rem; margin-bottom:8px;">Our Future Watchlist is empty!</h2>
+            <p style="color:var(--ink-soft); font-weight:600; margin-bottom:16px;">Once both of you swipe right or up on the same show or movie, it lands here—ready to watch and share with friends.</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-coral" onclick="setView('swipe')">🔥 Start Swiping</button>
+              <button class="btn btn-wa" onclick="openInviteModal('invite')">💬 Invite Partner</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      area.innerHTML = `
+        <section class="social-hub">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+            <div>
+              <div class="badge-ink" style="margin-bottom:4px;">🍿 SofaMatch Social Hub</div>
+              <h2 style="font-size:1.48rem;">Our Future Watchlist (${matches.length} Matches)</h2>
+            </div>
+            <button class="btn btn-violet" onclick="generateWatchlistPNG()">🖼️ Create Shareable Card (PNG)</button>
+          </div>
+
+          <div class="chip-row" style="margin-bottom:8px;">
+            <button class="chip ${wlVibe === "drop" ? "active" : ""}" onclick="setWlVibe('drop')">🍿 Group Chat Drop</button>
+            <button class="chip ${wlVibe === "ask" ? "active" : ""}" onclick="setWlVibe('ask')">🗳️ Ask the Group</button>
+            <button class="chip ${wlVibe === "clean" ? "active" : ""}" onclick="setWlVibe('clean')">✨ Clean Shortlist</button>
+          </div>
+
+          <div class="toggle-grid">
+            <label class="tog-label"><input type="checkbox" id="opt-scores" checked onchange="updateWatchlistMessage()" /> Scores</label>
+            <label class="tog-label"><input type="checkbox" id="opt-apps" checked onchange="updateWatchlistMessage()" /> Streaming App</label>
+            <label class="tog-label"><input type="checkbox" id="opt-split" checked onchange="updateWatchlistMessage()" /> Split TV &amp; Movies</label>
+            <label class="tog-label"><input type="checkbox" id="opt-double" checked onchange="updateWatchlistMessage()" /> Highlight Double Must-Watch</label>
+            <label class="tog-label"><input type="checkbox" id="opt-trailers" onchange="updateWatchlistMessage()" /> Trailer Links</label>
+          </div>
+
+          <textarea id="wl-share-box" class="ta-box" style="min-height:145px;"></textarea>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-marigold" style="flex:1;" onclick="copyField('wl-share-box', 'Copied watchlist for WhatsApp!')">📋 Copy for WhatsApp / Group Chat</button>
+            <a id="wl-wa-link" class="btn btn-wa" style="flex:1;" href="#" target="_blank" rel="noopener noreferrer">💬 Share to WhatsApp Group</a>
+          </div>
+        </section>
+
+        <div class="grid">${matches.map(renderGridCard).join("")}</div>
+      `;
+      updateWatchlistMessage();
+    }
+
+    function setWlVibe(v) { wlVibe = v; renderWatchlistView(); }
+
+    function updateWatchlistMessage() {
+      const box = document.getElementById("wl-share-box");
+      if (!box) return;
+      const matches = getAllMatchedItems();
+      const incScores = document.getElementById("opt-scores").checked;
+      const incApps = document.getElementById("opt-apps").checked;
+      const incSplit = document.getElementById("opt-split").checked;
+      const incDouble = document.getElementById("opt-double").checked;
+      const incTrailers = document.getElementById("opt-trailers").checked;
+
+      const n1 = state.p1.name || "Player 1";
+      const n2 = state.p2.name || "Player 2";
+      const head = wlVibe === "ask"
+        ? `🗳️ ${n1} & ${n2} matched on these picks on SofaMatch—which one should we start FIRST?`
+        : wlVibe === "clean"
+          ? `🍿 Our Future Watchlist (${n1} & ${n2})`
+          : `🍿 Our Future Watchlist! ${n1} & ${n2} just matched on ${matches.length} shows & movies via SofaMatch:`;
+
+      const fmt = it => {
+        const star = incDouble && isDoubleMust(it.id) ? "🔥 " : "• ";
+        const app = incApps && (it.providers || []).length ? ` [${providerLabel(it.providers[0])}]` : "";
+        const sc = incScores && (it.rtScore || it.score) ? ` (${it.rtScore || it.score}%)` : "";
+        const tr = incTrailers ? `\n  ▶ ${trailerUrl(it)}` : "";
+        return `${star}${it.title}${app}${sc}${tr}`;
+      };
+
+      let body = "";
+      if (incSplit) {
+        const tv = matches.filter(i => i.type === "tv");
+        const mv = matches.filter(i => i.type === "movie");
+        if (tv.length) body += `\n\n📺 TV SERIES:\n` + tv.map(fmt).join("\n");
+        if (mv.length) body += `\n\n🎬 MOVIES:\n` + mv.map(fmt).join("\n");
+      } else body = "\n\n" + matches.map(fmt).join("\n");
+
+      const footer = wlVibe === "ask" ? "\n\nDrop your vote below! 👇" : "\n\nAny hidden gems we missed?";
+      const msg = head + body + footer;
+      box.value = msg;
+      document.getElementById("wl-wa-link").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+    }
+
+    function generateWatchlistPNG() {
+      const matches = getAllMatchedItems().slice(0, 12);
+      const W = 900, H = 260 + matches.length * 64 + 70;
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const g = c.getContext("2d");
+
+      g.fillStyle = "#FFFBF0"; g.fillRect(0, 0, W, H);
+      g.fillStyle = "rgba(24,24,38,0.07)";
+      for (let x = 20; x < W; x += 28) for (let y = 20; y < H; y += 28) { g.beginPath(); g.arc(x, y, 2, 0, Math.PI * 2); g.fill(); }
+
+      g.fillStyle = "#FFC83D"; g.strokeStyle = "#181826"; g.lineWidth = 5;
+      g.fillRect(42, 42, W - 84, 150); g.strokeRect(42, 42, W - 84, 150);
+
+      g.fillStyle = "#181826"; g.font = "900 44px Georgia, serif";
+      g.fillText("🛋️ SOFAMATCH · WATCHLIST", 72, 112);
+      g.font = "700 24px sans-serif";
+      const reg = REGIONS_META[state.config.country] || REGIONS_META.GB;
+      g.fillText(`${state.p1.icon} ${state.p1.name}  +  ${state.p2.icon} ${state.p2.name}  ·  ${reg.flag} Mutual Matches`, 74, 158);
+
+      matches.forEach((it, idx) => {
+        const y = 225 + idx * 64;
+        g.fillStyle = isDoubleMust(it.id) ? "#FFE4E4" : "#FFFFFF";
+        g.fillRect(42, y, W - 84, 52); g.strokeStyle = "#181826"; g.lineWidth = 3; g.strokeRect(42, y, W - 84, 52);
+
+        g.fillStyle = "#181826"; g.font = "800 21px sans-serif";
+        const prefix = isDoubleMust(it.id) ? "🔥 " : it.type === "movie" ? "🎬 " : "📺 ";
+        g.fillText((prefix + it.title).slice(0, 44), 62, y + 34);
+
+        const appTag = (it.providers || [])[0] ? providerLabel(it.providers[0]) : "";
+        const scTag = (it.rtScore || it.score) ? `${it.rtScore || it.score}%` : "";
+        const rightText = [appTag, scTag].filter(Boolean).join(" · ");
+        g.font = "800 18px sans-serif";
+        g.fillText(rightText, W - 64 - g.measureText(rightText).width, y + 34);
+      });
+
+      g.fillStyle = "#52526B"; g.font = "700 18px sans-serif";
+      g.fillText("Made with SofaMatch · Swipe. Match. Watch Tonight.", 44, H - 28);
+
+      lastPngDataUrl = c.toDataURL("image/png");
+      document.getElementById("png-preview").src = lastPngDataUrl;
+      document.getElementById("png-overlay").classList.add("open");
+    }
+
+    function downloadPNG() {
+      const a = document.createElement("a");
+      a.href = lastPngDataUrl; a.download = "sofamatch-watchlist.png"; a.click();
+    }
+
+    function populateCountrySelect(selectId, currentCode) {
+      const sel = document.getElementById(selectId);
+      sel.innerHTML = Object.entries(REGIONS_META).map(([code, r]) =>
+        `<option value="${code}" ${code === currentCode ? "selected" : ""}>${r.flag} ${r.name}</option>`
+      ).join("");
+    }
+
+    function renderServicesGrid(containerId, countryCode, selectedSlugs, toggleFnName) {
+      const reg = REGIONS_META[countryCode] || REGIONS_META.GB;
+      document.getElementById(containerId).innerHTML = reg.providers.map(p => {
+        const on = selectedSlugs.includes(p.slug);
+        return `<button type="button" class="srv-pill ${on ? "selected" : ""}" onclick="${toggleFnName}('${p.slug}')">${on ? "✓ " : "+ "}${esc(p.label)}</button>`;
+      }).join("");
+    }
+
+    function onLobbyCountryChange(cc) {
+      draftLobbyCountry = cc;
+      const avail = (REGIONS_META[cc] || REGIONS_META.GB).providers.map(p => p.slug);
+      draftLobbyProviders = avail.slice(0, 5);
+      renderServicesGrid("lobby-services-grid", cc, draftLobbyProviders, "toggleLobbyProvider");
+    }
+    function toggleLobbyProvider(slug) {
+      if (draftLobbyProviders.includes(slug)) draftLobbyProviders = draftLobbyProviders.filter(s => s !== slug);
+      else draftLobbyProviders.push(slug);
+      renderServicesGrid("lobby-services-grid", draftLobbyCountry, draftLobbyProviders, "toggleLobbyProvider");
+    }
+
+    function openRegionModal() {
+      draftEditCountry = state.config.country || "GB";
+      draftEditProviders = [...(state.config.providers || [])];
+      populateCountrySelect("edit-country-select", draftEditCountry);
+      renderServicesGrid("edit-services-grid", draftEditCountry, draftEditProviders, "toggleEditProvider");
+      document.getElementById("region-overlay").classList.add("open");
+    }
+    function onEditCountryChange(cc) {
+      draftEditCountry = cc;
+      const avail = (REGIONS_META[cc] || REGIONS_META.GB).providers.map(p => p.slug);
+      draftEditProviders = avail.slice(0, 5);
+      renderServicesGrid("edit-services-grid", cc, draftEditProviders, "toggleEditProvider");
+    }
+    function toggleEditProvider(slug) {
+      if (draftEditProviders.includes(slug)) draftEditProviders = draftEditProviders.filter(s => s !== slug);
+      else draftEditProviders.push(slug);
+      renderServicesGrid("edit-services-grid", draftEditCountry, draftEditProviders, "toggleEditProvider");
+    }
+    async function saveRegionSettings() {
+      if (!draftEditProviders.length) { showToast("Select at least one streaming service!"); return; }
+      const changedCountry = state.config.country !== draftEditCountry;
+      state.config = { country: draftEditCountry, providers: [...draftEditProviders] };
+      state.swipeProvider = "all";
+      closeModal("region-overlay");
+      await pushToCloud(true);
+      if (changedCountry) await loadRegionalCatalog(draftEditCountry);
+      else renderMain();
+      showToast("🌍 Country & streaming services updated!");
+    }
+
+    function renderIconGrid(containerId, current, cbName) {
+      document.getElementById(containerId).innerHTML = ICONS.map(ic =>
+        `<button type="button" class="icon-opt ${ic === current ? "picked" : ""}" onclick="${cbName}('${ic}')">${ic}</button>`
+      ).join("");
+    }
+    function pickLobbyIcon(ic) { pickedLobbyIcon = ic; renderIconGrid("lobby-icon-grid", ic, "pickLobbyIcon"); }
+    function pickEditIcon(ic) { pickedEditIcon = ic; renderIconGrid("edit-icon-grid", ic, "pickEditIcon"); }
+
+    function openLobby(mode, prefillCode) {
+      lobbyMode = mode || "create";
+      pickedLobbyIcon = myProfile().icon || "🦊";
+      draftLobbyCountry = state.config.country || guessCountry();
+      const reg = REGIONS_META[draftLobbyCountry] || REGIONS_META.GB;
+      draftLobbyProviders = state.config.providers && state.config.providers.length
+        ? state.config.providers.filter(s => reg.providers.some(p => p.slug === s))
+        : reg.providers.slice(0, 5).map(p => p.slug);
+      if (!draftLobbyProviders.length) draftLobbyProviders = reg.providers.slice(0, 4).map(p => p.slug);
+
+      document.getElementById("lobby-name-input").value = (mode === "create" && state.p1.name !== "Player 1") ? state.p1.name : "";
+      if (prefillCode) document.getElementById("join-code-input").value = prefillCode;
+      renderIconGrid("lobby-icon-grid", pickedLobbyIcon, "pickLobbyIcon");
+      populateCountrySelect("lobby-country-select", draftLobbyCountry);
+      renderServicesGrid("lobby-services-grid", draftLobbyCountry, draftLobbyProviders, "toggleLobbyProvider");
+      switchLobbyTab(lobbyMode);
+      document.getElementById("lobby-overlay").classList.add("open");
+      if (prefillCode) lookupRoomForJoin();
+    }
+
+    function switchLobbyTab(tab) {
+      lobbyMode = tab;
+      document.getElementById("ltab-create").classList.toggle("active", tab === "create");
+      document.getElementById("ltab-join").classList.toggle("active", tab === "join");
+      document.getElementById("lobby-join-code-wrap").style.display = tab === "join" ? "block" : "none";
+      document.getElementById("lobby-region-wrap").style.display = tab === "create" ? "block" : "none";
+      document.getElementById("lobby-existing-wrap").style.display = "none";
+      document.getElementById("lobby-notice").style.display = "none";
+      document.getElementById("lobby-submit-btn").textContent = tab === "create"
+        ? "🚀 Create Room & Start Swiping"
+        : "🤝 Join Room & Start Matching";
+    }
+
+    async function lookupRoomForJoin() {
+      const raw = (document.getElementById("join-code-input").value || "").trim();
+      const backup = decodeBackup(raw);
+      if (backup) { applyBackupObj(backup); closeModal("lobby-overlay"); return; }
+      const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (code.length < 4) { showToast("Enter a 6-character Room Code"); return; }
+
+      const notice = document.getElementById("lobby-notice");
+      const existWrap = document.getElementById("lobby-existing-wrap");
+      const existSlots = document.getElementById("lobby-existing-slots");
+      lookedUpRoomData = null;
+
+      if (!db) {
+        notice.textContent = "Room " + code + " ready (Local mode—paste your Firebase config into firebase-config.js to pull partner picks live).";
+        notice.style.display = "block";
+        return;
+      }
+
+      try {
+        const snap = await db.collection("watchlist_rooms").doc(code).get();
+        if (!snap.exists) {
+          notice.textContent = `No room found for "${code}" yet—check the code or create a new room!`;
+          notice.style.display = "block"; existWrap.style.display = "none";
+          return;
+        }
+        const d = snap.data();
+        lookedUpRoomData = { code, data: d };
+        const reg = REGIONS_META[(d.config && d.config.country) || "GB"] || REGIONS_META.GB;
+        const hasP1 = d.p1 && d.p1.name;
+        const hasP2 = d.p2 && d.p2.name;
+
+        if (hasP1 && hasP2) {
+          notice.textContent = `Room ${code} (${reg.flag} ${reg.name}) found! Tap your name below to jump back in.`;
+          notice.style.display = "block"; existWrap.style.display = "block";
+          existSlots.innerHTML = `
+            <button class="slot-card" style="background:var(--mint-soft)" onclick="resumeExistingSlot('p1')">
+              <div style="font-size:2rem;">${esc(d.p1.icon || "🦊")}</div>
+              <div class="serif" style="font-size:1.25rem; font-weight:900;">${esc(d.p1.name)}</div>
+              <div style="font-size:0.74rem; font-weight:700; color:var(--ink-soft);">Tap to continue</div>
+            </button>
+            <button class="slot-card" style="background:var(--violet-soft)" onclick="resumeExistingSlot('p2')">
+              <div style="font-size:2rem;">${esc(d.p2.icon || "🐙")}</div>
+              <div class="serif" style="font-size:1.25rem; font-weight:900;">${esc(d.p2.name)}</div>
+              <div style="font-size:0.74rem; font-weight:700; color:var(--ink-soft);">Tap to continue</div>
+            </button>
+          `;
+        } else if (hasP1) {
+          notice.textContent = `🎉 ${d.p1.icon || "🦊"} ${d.p1.name} invited you to Room ${code} (${reg.flag} ${reg.name})! Enter your name & icon below to join—their streaming services load automatically.`;
+          notice.style.display = "block"; existWrap.style.display = "block";
+          existSlots.innerHTML = `
+            <button class="slot-card" style="background:var(--mint-soft); grid-column: 1 / -1;" onclick="resumeExistingSlot('p1')">
+              <span>I'm already ${esc(d.p1.icon || "🦊")} <strong>${esc(d.p1.name)}</strong> — resume my picks</span>
+            </button>
+          `;
+        }
+      } catch (e) {
+        notice.textContent = "Could not look up room online—check your Firebase rules.";
+        notice.style.display = "block";
+      }
+    }
+
+    async function resumeExistingSlot(slot) {
+      if (!lookedUpRoomData) return;
+      const { code, data } = lookedUpRoomData;
+      state.roomCode = code;
+      state.mySlot = slot;
+      if (data.config) state.config = data.config;
+      if (data.savedTitles) state.savedTitles = data.savedTitles;
+      if (data.p1) state.p1 = data.p1;
+      if (data.p2) state.p2 = data.p2;
+      updateUrlRoom(code);
+      saveLocal();
+      await loadRegionalCatalog(state.config.country);
+      subscribeRoom(code);
+      closeModal("lobby-overlay");
+      showToast(`Welcome back, ${myProfile().icon} ${myProfile().name}!`);
+    }
+
+    async function submitLobby() {
+      const name = (document.getElementById("lobby-name-input").value || "").trim();
+      if (!name) { showToast("Please enter your name first!"); return; }
+
+      if (lobbyMode === "create") {
+        if (!draftLobbyProviders.length) { showToast("Select at least one streaming service!"); return; }
+        const code = genRoomCode();
+        state.roomCode = code;
+        state.mySlot = "p1";
+        state.config = { country: draftLobbyCountry, providers: [...draftLobbyProviders] };
+        state.savedTitles = {};
+        state.p1 = { name, icon: pickedLobbyIcon, votes: {} };
+        state.p2 = { name: "", icon: "🐙", votes: {} };
+        updateUrlRoom(code);
+        saveLocal();
+        await loadRegionalCatalog(state.config.country);
+        subscribeRoom(code);
+        await pushToCloud(true);
+        closeModal("lobby-overlay");
+        showToast(`✨ SofaMatch Room ${code} created!`);
+      } else {
+        const raw = (document.getElementById("join-code-input").value || "").trim();
+        const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (code.length < 4) { showToast("Enter your partner's 6-character Room Code"); return; }
+        state.roomCode = code;
+        state.mySlot = "p2";
+        if (lookedUpRoomData && lookedUpRoomData.code === code) {
+          if (lookedUpRoomData.data.config) state.config = lookedUpRoomData.data.config;
+          if (lookedUpRoomData.data.p1) state.p1 = lookedUpRoomData.data.p1;
+          if (lookedUpRoomData.data.savedTitles) state.savedTitles = lookedUpRoomData.data.savedTitles;
+        }
+        state.p2 = { name, icon: pickedLobbyIcon, votes: {} };
+        updateUrlRoom(code);
+        saveLocal();
+        await loadRegionalCatalog(state.config.country);
+        subscribeRoom(code);
+        await pushToCloud(false);
+        closeModal("lobby-overlay");
+        showToast(`🤝 Joined Room ${code}!`);
+      }
+    }
+
+    function openProfileModal() {
+      pickedEditIcon = myProfile().icon || "🦊";
+      document.getElementById("edit-name-input").value = myProfile().name || "";
+      renderIconGrid("edit-icon-grid", pickedEditIcon, "pickEditIcon");
+      document.getElementById("profile-overlay").classList.add("open");
+    }
+
+    function saveProfileEdit() {
+      const n = (document.getElementById("edit-name-input").value || "").trim();
+      if (!n) { showToast("Name cannot be empty"); return; }
+      myProfile().name = n;
+      myProfile().icon = pickedEditIcon;
+      pushToCloud(false);
+      closeModal("profile-overlay");
+      renderMain();
+      showToast("Profile updated!");
+    }
+
+    function openInviteModal(tab) {
+      document.getElementById("inv-room-code").textContent = state.roomCode || "------";
+      switchInviteTab(tab || "invite");
+      document.getElementById("invite-overlay").classList.add("open");
+    }
+
+    function switchInviteTab(tab) {
+      document.getElementById("itab-invite").classList.toggle("active", tab === "invite");
+      document.getElementById("itab-backup").classList.toggle("active", tab === "backup");
+      document.getElementById("ipanel-invite").style.display = tab === "invite" ? "block" : "none";
+      document.getElementById("ipanel-backup").style.display = tab === "backup" ? "block" : "none";
+      if (tab === "invite") updateInvitePreview();
+    }
+
+    function updateInvitePreview() {
+      const base = window.location.href.split("?")[0].split("#")[0];
+      const link = `${base}?room=${state.roomCode}`;
+      const me = myProfile();
+      const reg = REGIONS_META[state.config.country] || REGIONS_META.GB;
+      const lines = [
+        `Hey! 🛋️🤝 ${me.icon} ${me.name} invited you to SofaMatch (${reg.flag} ${reg.name}) to pick what we should watch next!`,
+        "",
+        `👉 Tap here to join our live room:`,
+        link,
+        "",
+        `🔑 Room Code: ${state.roomCode}`,
+        "",
+        "How to swipe:",
+        "→ Right = 🔥 Must Watch | ↑ Up = 👀 Maybe",
+        "↓ Down = ✅ Already Watched | ← Left = ✕ Pass",
+        "Any overlaps light up live as Mutual Matches! ✨"
+      ];
+      if (cloudStatus !== "live") lines.push("", `📦 Offline Backup Code: ${encodeBackup()}`);
+      const msg = lines.join("\n");
+      document.getElementById("wa-invite-text").value = msg;
+      document.getElementById("wa-invite-btn").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+    }
+
+    function applyBackupObj(d) {
+      if (d.r) state.roomCode = d.r;
+      if (d.c) state.config = d.c;
+      const pSlot = partnerSlot();
+      const src = d[pSlot] && d[pSlot].n ? d[pSlot] : d.p1;
+      if (src) state[pSlot] = { name: src.n || "Partner", icon: src.i || "🐙", votes: src.v || {} };
+      saveLocal();
+      loadRegionalCatalog(state.config.country);
+      pushToCloud(true);
+      showToast("✅ Backup picks merged!");
+    }
+
+    function importBackupCode() {
+      const d = decodeBackup(document.getElementById("backup-import-box").value);
+      if (!d) { showToast("Couldn't find an SM3-... code in that text."); return; }
+      applyBackupObj(d);
+      closeModal("invite-overlay");
+    }
+
+    function openDiagModal() {
+      document.getElementById("diag-body").innerHTML = `
+        <strong>Sync Status:</strong> ${cloudStatus === "live" ? "☁️ Cloud Live (Real-Time Firestore)" : "⚠️ Local Only"}<br/>
+        <strong>Room Code:</strong> ${esc(state.roomCode || "None")}<br/>
+        <strong>Catalog Source:</strong> ${esc(catalogSource)}${catalogUpdatedAt ? " (Refreshed " + esc(catalogUpdatedAt) + ")" : ""}<br/>
+        <strong>Details:</strong> ${esc(cloudReason)}
+      `;
+      document.getElementById("diag-overlay").classList.add("open");
+    }
+
+    function showMatchModal(item) {
+      const dbl = isDoubleMust(item.id);
+      document.getElementById("match-title").textContent = item.title;
+      document.getElementById("match-sub").textContent = dbl
+        ? `🔥 Double Must-Watch! Both ${state.p1.name} & ${state.p2.name} want this!`
+        : `★ You & ${partnerProfile().name || "your partner"} both picked this!`;
+      document.getElementById("match-poster-slot").innerHTML = posterMarkup(item, "grid-poster-wrap");
+      document.getElementById("match-trailer-btn").href = trailerUrl(item);
+      document.getElementById("match-overlay").classList.add("open");
+      fireConfetti(window.innerWidth / 2, window.innerHeight / 3, 120);
+    }
+
+    let roulTimer = null;
+    function openRoulette() {
+      document.getElementById("roulette-overlay").classList.add("open");
+      spinRoulette();
+    }
+    function spinRoulette() {
+      if (roulTimer) clearTimeout(roulTimer);
+      const matches = getAllMatchedItems();
+      const pool = matches.length ? matches : getActiveItems();
+      document.getElementById("roul-note").textContent = matches.length
+        ? `Spinning from your ${matches.length} Mutual Matches!`
+        : `No mutual matches yet—spinning from all ${pool.length} titles in your services!`;
+      document.getElementById("roul-trailer").style.display = "none";
+
+      let step = 0;
+      const tick = () => {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById("roul-poster").innerHTML = posterMarkup(pick, "grid-poster-wrap");
+        document.getElementById("roul-title").textContent = pick.title;
+        document.getElementById("roul-syn").textContent = pick.status;
+        step++;
+        if (step < 16) roulTimer = setTimeout(tick, 60 + step * 14);
+        else {
+          document.getElementById("roul-syn").textContent = pick.synopsis;
+          const tr = document.getElementById("roul-trailer");
+          tr.href = trailerUrl(pick); tr.style.display = "inline-flex";
+          fireConfetti(window.innerWidth / 2, window.innerHeight / 2, 85);
+        }
+      };
+      tick();
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    document.querySelectorAll(".overlay").forEach(ov => ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); }));
+
+    function copyField(id, msg) {
+      const el = document.getElementById(id);
+      if (id === "wa-invite-text") document.getElementById("wa-invite-btn").href = "https://wa.me/?text=" + encodeURIComponent(el.value);
+      if (id === "wl-share-box") document.getElementById("wl-wa-link").href = "https://wa.me/?text=" + encodeURIComponent(el.value);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).then(() => showToast(msg)).catch(() => fallbackCopy(el.value, msg));
+      } else fallbackCopy(el.value, msg);
+    }
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast(msg); } catch (e) { showToast("Select and copy manually"); }
+      document.body.removeChild(ta);
+    }
+
+    let toastT = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+      clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    document.addEventListener("keydown", e => {
+      if (state.view !== "swipe") return;
+      if (document.querySelector(".overlay.open") || ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.key === "ArrowRight") swipeAction("right");
+      else if (e.key === "ArrowLeft") swipeAction("left");
+      else if (e.key === "ArrowUp") { e.preventDefault(); swipeAction("up"); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); swipeAction("down"); }
+      else if (e.key.toLowerCase() === "z") undoSwipe();
+    });
+
+    const cfCanvas = document.getElementById("confetti-canvas");
+    const cfCtx = cfCanvas.getContext("2d");
+    let cfParticles = [], cfRaf = null;
+    const cfResize = () => { cfCanvas.width = window.innerWidth; cfCanvas.height = window.innerHeight; };
+    window.addEventListener("resize", cfResize); cfResize();
+
+    function fireConfetti(x, y, count = 75) {
+      const cols = ["#FF5D5D","#FFC83D","#2EC4B6","#7C3AED","#3A86FF","#4ADE80"];
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 10;
+        cfParticles.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 5, s: 6+Math.random()*6, c: cols[i%cols.length], r: Math.random()*360, vr: (Math.random()-0.5)*14, life: 1 });
+      }
+      if (!cfRaf) tickConfetti();
+    }
+    function tickConfetti() {
+      cfCtx.clearRect(0, 0, cfCanvas.width, cfCanvas.height);
+      cfParticles = cfParticles.filter(p => p.life > 0.02);
+      for (const p of cfParticles) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.vx *= 0.985; p.r += p.vr; p.life -= 0.015;
+        cfCtx.save(); cfCtx.globalAlpha = p.life; cfCtx.translate(p.x, p.y); cfCtx.rotate(p.r*Math.PI/180);
+        cfCtx.fillStyle = p.c; cfCtx.strokeStyle = "#181826"; cfCtx.lineWidth = 1.2;
+        cfCtx.fillRect(-p.s/2, -p.s/3, p.s, p.s*0.65); cfCtx.strokeRect(-p.s/2, -p.s/3, p.s, p.s*0.65);
+        cfCtx.restore();
+      }
+      cfRaf = cfParticles.length ? requestAnimationFrame(tickConfetti) : null;
+    }
+
+    (async function boot() {
+      loadPosterCache();
+      const hasLocal = loadLocal();
+      if (!hasLocal) state.config.country = guessCountry();
+
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+      await loadRegionalCatalog(state.config.country);
+      await initFirebase();
+
+      if (urlRoom) {
+        if (hasLocal && state.roomCode === urlRoom) subscribeRoom(urlRoom);
+        else openLobby("join", urlRoom);
+      } else if (hasLocal && state.roomCode) {
+        updateUrlRoom(state.roomCode);
+        subscribeRoom(state.roomCode);
+      } else {
+        openLobby("create");
+      }
+    })();
+  </script>
+</body>
+</html>
