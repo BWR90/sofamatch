@@ -293,26 +293,53 @@
 
     .card-bottom-overlay {
       position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
-      padding: 12px 16px 26px; color: #fff; display: flex; flex-direction: column; gap: 5px;
+      padding: 12px 15px 28px; color: #fff; display: flex; flex-direction: column; gap: 5px;
     }
-    .card-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
-    .card-title-row h3 { font-size: 1.35rem; line-height: 1.12; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
-    .info-chip-btn {
-      flex-shrink: 0; font-family: inherit; font-weight: 800; font-size: 0.73rem;
-      padding: 5px 10px; border-radius: 999px; border: 2px solid #fff;
-      background: rgba(24,24,38,0.78); color: #fff; cursor: pointer; backdrop-filter: blur(4px);
-    }
-    .info-chip-btn:hover { background: var(--marigold); color: var(--ink); border-color: var(--ink); }
+    .card-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+    .card-title-row h3 { font-size: 1.34rem; line-height: 1.12; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.65); }
     .card-submeta { font-size: 0.76rem; font-weight: 700; color: rgba(255,255,255,0.88); }
     .card-teaser {
-      font-size: 0.78rem; line-height: 1.34; color: rgba(255,255,255,0.86);
+      font-size: 0.78rem; line-height: 1.34; color: rgba(255,255,255,0.88);
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .card-provs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+    .card-footer-row {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 6px; margin-top: 4px;
+    }
+    .card-provs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .c-prov-pill {
-      font-size: 0.67rem; font-weight: 800; padding: 3px 8px; border-radius: 7px;
+      font-size: 0.66rem; font-weight: 800; padding: 3px 7px; border-radius: 7px;
       background: rgba(255,255,255,0.92); color: var(--ink); border: 1.5px solid var(--ink);
     }
+    .card-panel-btns { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+    .info-chip-btn, .yt-chip-btn {
+      flex-shrink: 0; font-family: inherit; font-weight: 800; font-size: 0.72rem; line-height: 1;
+      padding: 6px 10px; border-radius: 999px; border: 2px solid var(--ink);
+      display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+      cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.14s var(--spring), background 0.14s;
+    }
+    .info-chip-btn { background: rgba(255,251,240,0.95); color: var(--ink); }
+    .info-chip-btn:hover { background: var(--marigold); transform: translateY(-1px); }
+    .yt-chip-btn { background: #FFFFFF; color: var(--ink); }
+    .yt-chip-btn:hover { background: #FFF1F2; transform: translateY(-1px); }
+    .yt-svg { width: 17px; height: 12px; display: inline-block; flex-shrink: 0; }
+    .btn-yt { background: #FFFFFF; color: var(--ink); }
+    .btn-yt:hover { background: #FFF1F2; }
+
+    /* Rich Detail Modal */
+    .detail-hero { position: relative; width: 100%; height: 220px; overflow: hidden; border-bottom: 2.5px solid var(--ink); background: #141422; }
+    .detail-hero img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; z-index: 2; }
+    .detail-tagline { font-style: italic; font-weight: 700; font-size: 0.85rem; color: var(--ink-soft); margin: 4px 0 10px; border-left: 3.5px solid var(--marigold); padding-left: 9px; }
+    .detail-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
+    .fact-pill { font-size: 0.72rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; border: 1.8px solid var(--ink); background: var(--surface); color: var(--ink); }
+    .fact-cert { background: var(--marigold-soft); }
+    .fact-state { background: var(--mint-soft); }
+    .detail-sec-title { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin: 12px 0 6px; }
+    .cast-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cast-chip { font-size: 0.75rem; font-weight: 700; padding: 5px 9px; border-radius: 10px; border: 1.6px solid rgba(24,24,38,0.28); background: var(--surface); color: var(--ink); line-height: 1.25; }
+    .cast-chip span { color: var(--ink-soft); font-weight: 600; font-size: 0.7rem; }
+    .detail-loading-note { font-size: 0.74rem; font-weight: 700; color: var(--ink-soft); margin-top: 6px; }
 
     .stamp {
       position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%) rotate(-12deg);
@@ -561,8 +588,9 @@
       .topbar { padding: 0 10px; gap: 6px; }
       .meta-pill { font-size: 0.7rem; padding: 5px 8px; }
       .deck-stage-wrap { width: min(88vw, 340px); max-height: 100%; aspect-ratio: 4 / 4.75; }
-      .card-bottom-overlay { padding: 10px 14px 22px; }
-      .card-title-row h3 { font-size: 1.2rem; }
+      .card-bottom-overlay { padding: 10px 13px 24px; }
+      .card-title-row h3 { font-size: 1.18rem; }
+      .info-chip-btn, .yt-chip-btn { font-size: 0.68rem; padding: 5px 8px; }
       .action-dock { gap: 6px; padding: 2px 2px 4px; }
       .dock-btn { padding: 6px 3px; }
       .grid { grid-template-columns: 1fr; }
@@ -841,19 +869,44 @@
     </div>
   </div>
 
-  <!-- 6. Card Details Sheet (Lazy-loads exact trailer & watch providers!) -->
+  <!-- 6. Rich Card Details Sheet (Full overview, cast, creators, genres, episodes/runtime & YouTube Trailer) -->
   <div id="detail-overlay" class="overlay">
-    <div class="modal" style="max-width:480px; padding:0; overflow:hidden;">
+    <div class="modal" style="max-width:560px; padding:0; overflow:hidden;">
       <button class="m-close" onclick="closeModal('detail-overlay')" aria-label="Close">✕</button>
       <div id="detail-poster-slot"></div>
-      <div style="padding:18px 20px 20px;">
-        <h2 id="detail-title" style="font-size:1.46rem; margin-bottom:4px;"></h2>
-        <div id="detail-meta" style="font-size:0.79rem; font-weight:700; color:var(--ink-soft); margin-bottom:8px;"></div>
-        <div id="detail-provs" class="prov-row" style="margin-bottom:12px;"></div>
-        <p id="detail-syn" style="font-size:0.86rem; line-height:1.5; color:#2D2D42; margin-bottom:16px;"></p>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <a id="detail-trailer-btn" class="btn btn-cobalt" style="flex:1;" href="#" target="_blank" rel="noopener noreferrer">▶ Watch Trailer</a>
-          <button class="btn" onclick="closeModal('detail-overlay')">Back to Card</button>
+      <div style="padding:18px 20px 22px;">
+        <h2 id="detail-title" style="font-size:1.56rem; line-height:1.15; margin-bottom:4px;"></h2>
+        <div id="detail-tagline" class="detail-tagline" style="display:none;"></div>
+        <div id="detail-facts" class="detail-facts"></div>
+
+        <div class="detail-sec-title">About</div>
+        <p id="detail-syn" style="font-size:0.88rem; line-height:1.58; color:#252538;"></p>
+        <div id="detail-loading-note" class="detail-loading-note" style="display:none;">⏳ Loading full cast, creators &amp; exact trailer...</div>
+
+        <div id="detail-genres-wrap" style="display:none;">
+          <div class="detail-sec-title">Genres</div>
+          <div id="detail-genres" class="prov-row"></div>
+        </div>
+
+        <div id="detail-cast-wrap" style="display:none;">
+          <div class="detail-sec-title">Starring</div>
+          <div id="detail-cast" class="cast-grid"></div>
+        </div>
+
+        <div id="detail-crew-wrap" style="display:none;">
+          <div id="detail-crew-label" class="detail-sec-title">Created by</div>
+          <div id="detail-crew" style="font-size:0.82rem; font-weight:700; color:var(--ink);"></div>
+        </div>
+
+        <div class="detail-sec-title">Where to Watch</div>
+        <div id="detail-provs" class="prov-row" style="margin-bottom:16px;"></div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:4px;">
+          <a id="detail-trailer-btn" class="btn btn-yt" style="flex:1.4;" href="#" target="_blank" rel="noopener noreferrer">
+            <svg class="yt-svg" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><polygon points="11,5.5 20,10 11,14.5" fill="#FFFFFF"/></svg>
+            <span>Watch Trailer on YouTube</span>
+          </a>
+          <button class="btn" style="flex:0.7;" onclick="closeModal('detail-overlay')">Back</button>
         </div>
       </div>
     </div>
@@ -884,7 +937,7 @@
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
         <button class="btn btn-marigold" onclick="closeModal('match-overlay')">Keep Swiping</button>
         <button class="btn btn-coral" onclick="closeModal('match-overlay'); setView('watchlist');">Open SofaList</button>
-        <a id="match-trailer-btn" class="btn btn-cobalt" href="#" target="_blank" rel="noopener noreferrer">▶ Trailer</a>
+        <a id="match-trailer-btn" class="btn btn-yt" href="#" target="_blank" rel="noopener noreferrer"><svg class="yt-svg" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><polygon points="11,5.5 20,10 11,14.5" fill="#FFFFFF"/></svg><span>Trailer</span></a>
       </div>
     </div>
   </div>
@@ -905,7 +958,7 @@
       </div>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
         <button class="btn btn-coral" onclick="spinRoulette()">🎰 Spin Again</button>
-        <a id="roul-trailer" class="btn btn-cobalt" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">▶ Trailer</a>
+        <a id="roul-trailer" class="btn btn-yt" href="#" target="_blank" rel="noopener noreferrer" style="display:none;"><svg class="yt-svg" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><polygon points="11,5.5 20,10 11,14.5" fill="#FFFFFF"/></svg><span>Trailer</span></a>
       </div>
     </div>
   </div>
@@ -1370,11 +1423,27 @@
       };
     }
 
+    const YT_ICON_SVG = `<svg class="yt-svg" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><polygon points="11,5.5 20,10 11,14.5" fill="#FFFFFF"/></svg>`;
+
     function trailerUrl(item) {
       const det = detailsCache[item.id];
       const key = safeTrailerKey((det && det.trailerKey) || (item && item.trailerKey));
       if (key) return `https://www.youtube.com/watch?v=${encodeURIComponent(key)}`;
       return "https://www.youtube.com/results?search_query=" + encodeURIComponent((item && item.title ? item.title : "movie") + " official trailer");
+    }
+
+    async function prefetchCardDetails(item) {
+      if (!item || !isLiveApiEnabled() || detailsCache[item.id]) return;
+      const det = await fetchItemDetailsLazy(item);
+      if (!det) return;
+      const trBtn = document.getElementById("active-card-trailer");
+      if (trBtn && trBtn.dataset.itemId === String(item.id)) {
+        trBtn.href = trailerUrl(item);
+      }
+      const subEl = document.getElementById("active-card-submeta");
+      if (subEl && subEl.dataset.itemId === String(item.id) && det.status) {
+        subEl.textContent = `${item.genre} · ${det.status}`;
+      }
     }
 
     function regionName(cc) {
@@ -2133,12 +2202,19 @@
           <div class="card-bottom-overlay">
             <div class="card-title-row">
               <h3>${esc(it.title)}</h3>
-              ${isTop ? `<button class="info-chip-btn" onclick="openDetailModal('${esc(it.id)}')" onpointerdown="event.stopPropagation()">ⓘ Info</button>` : ""}
             </div>
-            <div class="card-submeta">${esc(it.genre)} · ${esc(it.status)}</div>
+            <div class="card-submeta" ${isTop ? `id="active-card-submeta" data-item-id="${esc(it.id)}"` : ""}>${esc(it.genre)} · ${esc((detailsCache[it.id] && detailsCache[it.id].status) || it.status)}</div>
             <div class="card-teaser">${esc(it.synopsis)}</div>
-            <div class="card-provs">
-              ${provs.map(p => `<span class="c-prov-pill">${esc(providerLabel(p))}</span>`).join("")}
+            <div class="card-footer-row">
+              <div class="card-provs">
+                ${provs.map(p => `<span class="c-prov-pill">${esc(providerLabel(p))}</span>`).join("")}
+              </div>
+              ${isTop ? `
+                <div class="card-panel-btns" onpointerdown="event.stopPropagation()">
+                  <a id="active-card-trailer" data-item-id="${esc(it.id)}" class="yt-chip-btn" href="${trailerUrl(it)}" target="_blank" rel="noopener noreferrer" title="Watch Trailer on YouTube">${YT_ICON_SVG}<span>Trailer</span></a>
+                  <button type="button" class="info-chip-btn" onclick="openDetailModal('${esc(it.id)}')" title="Full show &amp; cast info">ⓘ Info</button>
+                </div>
+              ` : ""}
             </div>
           </div>
         `;
@@ -2174,6 +2250,8 @@
       `;
 
       bindCardDrag(top);
+      prefetchCardDetails(top);
+      if (next) prefetchCardDetails(next);
     }
 
     function bindCardDrag(item) {
@@ -2371,26 +2449,129 @@
       fetchCatalogPage(true);
     }
 
-    // CARD DETAILS MODAL (LAZY-LOADS EXACT TRAILER + EXACT WATCH PROVIDERS)
+    // RICH CARD DETAILS MODAL (Full synopsis, tagline, cast, creators, genres, runtime/episodes & YouTube Trailer)
+    function renderDetailHero(item, det) {
+      const th = GENRE_THEME[item.genre] || GENRE_THEME["Drama"];
+      const heroImg = safePosterUrl((det && det.backdrop) || item.backdrop || item.poster);
+      const typeLabel = item.type === "movie" ? "🎬 Movie" : "📺 Series";
+      const rev = formatReviewBadge(item);
+      const certHtml = (det && det.ageRating) ? `<span class="badge-type" style="background:var(--marigold-soft);">${esc(det.ageRating)}</span>` : "";
+      return `
+        <div class="detail-hero">
+          <div class="poster-fallback" style="background:${th.bg}">
+            <div class="pf-emoji">${th.emoji}</div>
+            <div class="pf-genre">${esc(item.genre)}</div>
+          </div>
+          <img src="${esc(heroImg)}" alt="${esc(item.title)}" style="opacity:${heroImg ? 1 : 0}" onerror="this.style.opacity='0'" />
+          <div class="card-top-badges">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge-type">${typeLabel}</span>
+              ${certHtml}
+            </div>
+            <span class="badge-rating ${scoreClass(rev.num)}">${esc(rev.text)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function populateDetailBody(item, det) {
+      document.getElementById("detail-poster-slot").innerHTML = renderDetailHero(item, det);
+      document.getElementById("detail-title").textContent = item.title;
+
+      const tagEl = document.getElementById("detail-tagline");
+      if (det && det.tagline) {
+        tagEl.textContent = `“${det.tagline}”`;
+        tagEl.style.display = "block";
+      } else {
+        tagEl.style.display = "none";
+      }
+
+      // Rich facts pills
+      const facts = [];
+      if (det && det.yearsSpan) facts.push({ text: `📅 ${det.yearsSpan}`, cls: "" });
+      else if (item.year) facts.push({ text: `📅 ${item.year}`, cls: "" });
+
+      if (item.type === "tv" && det && det.seasonsCount) {
+        const epPart = det.episodesCount ? ` · ${det.episodesCount} eps` : "";
+        facts.push({ text: `📺 ${det.seasonsCount} Season${det.seasonsCount === 1 ? "" : "s"}${epPart}`, cls: "" });
+      }
+      if (det && det.runtimeText) facts.push({ text: `⏱ ${det.runtimeText}`, cls: "" });
+      if (det && det.seriesState && item.type === "tv") facts.push({ text: det.seriesState, cls: "fact-state" });
+      if (det && det.ageRating) facts.push({ text: `Rated ${det.ageRating}`, cls: "fact-cert" });
+
+      const vCount = (det && det.voteCount) || item.voteCount || 0;
+      const rev = formatReviewBadge(item);
+      if (rev.num) {
+        facts.push({ text: `${rev.text}${vCount ? " (" + fmtNum(vCount) + " votes)" : ""}`, cls: "" });
+      }
+      if (det && det.networks && det.networks.length) {
+        facts.push({ text: `📡 ${det.networks.join(", ")}`, cls: "" });
+      }
+      if (item.lang) {
+        const langObj = LANG_OPTIONS.find(l => l.code === item.lang);
+        facts.push({ text: `🗣 ${langObj ? langObj.label : item.lang.toUpperCase()}`, cls: "" });
+      }
+
+      document.getElementById("detail-facts").innerHTML = facts.map(f =>
+        `<span class="fact-pill ${f.cls}">${esc(f.text)}</span>`
+      ).join("");
+
+      const syn = (det && det.synopsis) || item.synopsis || "No full synopsis available for this title yet.";
+      document.getElementById("detail-syn").textContent = syn;
+
+      // Genres
+      const genresList = (det && det.genres && det.genres.length) ? det.genres : (item.genre ? [item.genre] : []);
+      const gWrap = document.getElementById("detail-genres-wrap");
+      if (genresList.length) {
+        gWrap.style.display = "block";
+        document.getElementById("detail-genres").innerHTML = genresList.map(g => `<span class="prov-tag">${esc(g)}</span>`).join("");
+      } else gWrap.style.display = "none";
+
+      // Starring Cast
+      const cWrap = document.getElementById("detail-cast-wrap");
+      if (det && det.cast && det.cast.length) {
+        cWrap.style.display = "block";
+        document.getElementById("detail-cast").innerHTML = det.cast.map(c =>
+          `<span class="cast-chip">${esc(c.name)}${c.character ? ` <span>as ${esc(c.character)}</span>` : ""}</span>`
+        ).join("");
+      } else cWrap.style.display = "none";
+
+      // Creators / Directors & Writers
+      const crWrap = document.getElementById("detail-crew-wrap");
+      const hasCreators = det && det.creators && det.creators.length;
+      const hasWriters = det && det.writers && det.writers.length;
+      if (hasCreators || hasWriters) {
+        crWrap.style.display = "block";
+        document.getElementById("detail-crew-label").textContent = hasCreators ? (det.creatorsLabel || "Created by") : "Written by";
+        const parts = [];
+        if (hasCreators) parts.push(det.creators.join(", "));
+        if (hasWriters && item.type === "movie") parts.push(`Written by ${det.writers.join(", ")}`);
+        document.getElementById("detail-crew").textContent = parts.join(" · ");
+      } else crWrap.style.display = "none";
+
+      // Regional Streaming Providers
+      if (det && det.providerNames && det.providerNames.length) {
+        document.getElementById("detail-provs").innerHTML = det.providerNames.map(n => `<span class="prov-tag">${esc(n)}</span>`).join("");
+      } else {
+        document.getElementById("detail-provs").innerHTML = providerBadgesHtml(item) || `<span class="prov-tag prov-missing">Check regional availability</span>`;
+      }
+
+      document.getElementById("detail-trailer-btn").href = trailerUrl(item);
+    }
+
     async function openDetailModal(id) {
       const item = getItemById(id);
       if (!item) return;
-      document.getElementById("detail-poster-slot").innerHTML = gridPosterMarkup(item);
-      document.getElementById("detail-title").textContent = item.title;
-      document.getElementById("detail-meta").textContent = `${item.genre} · ${item.status}`;
-      document.getElementById("detail-provs").innerHTML = providerBadgesHtml(item);
-      document.getElementById("detail-syn").textContent = item.synopsis || "Loading overview...";
-      document.getElementById("detail-trailer-btn").href = trailerUrl(item);
+      const cached = detailsCache[item.id] || null;
+      populateDetailBody(item, cached);
+      const loadNote = document.getElementById("detail-loading-note");
+      loadNote.style.display = (!cached && isLiveApiEnabled() && item.tmdbId) ? "block" : "none";
       document.getElementById("detail-overlay").classList.add("open");
 
-      const det = await fetchItemDetailsLazy(item);
-      if (det) {
-        if (det.status) document.getElementById("detail-meta").textContent = `${item.genre} · ${det.status}`;
-        if (det.providerNames && det.providerNames.length) {
-          document.getElementById("detail-provs").innerHTML = det.providerNames.map(n => `<span class="prov-tag">${esc(n)}</span>`).join("");
-        }
-        if (det.synopsis) document.getElementById("detail-syn").textContent = det.synopsis;
-        document.getElementById("detail-trailer-btn").href = trailerUrl(item);
+      if (!cached) {
+        const det = await fetchItemDetailsLazy(item);
+        loadNote.style.display = "none";
+        if (det) populateDetailBody(item, det);
       }
     }
 
@@ -2445,7 +2626,8 @@
               <button class="v-btn ${mv === 2 ? "must-on" : ""}" onclick="toggleGridVote('${safeId}', 2, event)">🔥 Must</button>
               <button class="v-btn ${mv === 1 ? "maybe-on" : ""}" onclick="toggleGridVote('${safeId}', 1, event)">👀 Maybe</button>
               <button class="v-btn ${mv === 3 ? "watched-on" : ""}" onclick="toggleGridVote('${safeId}', 3, event)">✅ Seen</button>
-              <a class="v-btn" style="background:var(--cobalt-soft);" href="${trailerUrl(item)}" target="_blank" rel="noopener noreferrer">▶ Trailer</a>
+              <button class="v-btn" style="background:var(--marigold-soft);" onclick="openDetailModal('${safeId}')">ⓘ Info</button>
+              <a class="v-btn btn-yt" style="display:inline-flex; align-items:center; justify-content:center; gap:5px; flex:1.25;" href="${trailerUrl(item)}" target="_blank" rel="noopener noreferrer">${YT_ICON_SVG}<span>Trailer</span></a>
             </div>
           </div>
         </article>
