@@ -160,26 +160,34 @@
     ===================================================================== */
     .swipe-viewport {
       height: calc(100dvh - var(--topbar-h));
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: 8px 14px 10px; overflow: hidden;
-      max-width: 1060px; margin: 0 auto;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px;
+      padding: 12px 18px 20px; overflow: hidden;
+      max-width: 1080px; margin: 0 auto;
     }
 
     .swipe-strip {
-      width: 100%; max-width: 620px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+      width: 100%; max-width: 980px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 8px 10px; flex-shrink: 0; overflow: visible; padding: 2px 4px 4px;
     }
-    .strip-left { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-    .strip-left::-webkit-scrollbar { display: none; }
+    .strip-left { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; overflow: visible; }
+    .strip-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .filter-pill {
-      font-family: inherit; font-weight: 800; font-size: 0.74rem;
-      padding: 5px 10px; border: 2px solid var(--ink); border-radius: 999px;
-      background: var(--surface); color: var(--ink); box-shadow: 2px 2px 0 var(--ink);
+      font-family: inherit; font-weight: 800; font-size: 0.75rem; line-height: 1;
+      min-height: 32px; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px;
+      background: var(--surface); color: var(--ink); box-shadow: 2.5px 2.5px 0 var(--ink);
       cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+      transition: transform 0.14s var(--spring), box-shadow 0.14s;
     }
+    .filter-pill:hover { transform: translate(-1px, -1px); box-shadow: 3.5px 3.5px 0 var(--ink); }
     .filter-pill.has-filters { background: var(--mint-soft); }
     .filter-pill.recent-on { background: var(--coral); color: #fff; }
-    .deck-count-tag { font-size: 0.72rem; font-weight: 800; color: var(--ink); white-space: nowrap; background: var(--surface); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 10px; box-shadow: 2px 2px 0 var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+    .deck-count-tag {
+      font-size: 0.74rem; font-weight: 800; line-height: 1; color: var(--ink); white-space: nowrap;
+      min-height: 32px; background: var(--surface); border: 2px solid var(--ink); border-radius: 999px;
+      padding: 6px 12px; box-shadow: 2.5px 2.5px 0 var(--ink); display: inline-flex; align-items: center; gap: 6px;
+    }
     .deck-count-tag .dct-muted { color: var(--ink-soft); font-weight: 700; }
     .deck-stats-bar { background: var(--surface); border: var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); padding: 12px 15px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .ds-metrics { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -189,16 +197,16 @@
     .ds-break { font-size: 0.74rem; font-weight: 700; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 10px; }
 
     .deck-arena {
-      flex: 1; min-height: 0; width: 100%;
+      flex: 1; min-height: 0; width: 100%; max-height: 550px;
       display: flex; align-items: center; justify-content: center;
-      padding: 14px 0; position: relative;
+      padding: 18px 0 22px; position: relative;
     }
 
     .deck-stage-wrap {
       position: relative;
       height: 100%;
-      max-height: 475px;
-      width: min(88vw, 378px);
+      max-height: 500px;
+      width: min(88vw, 392px);
       aspect-ratio: 4 / 5;
       display: flex; align-items: center; justify-content: center;
     }
@@ -213,7 +221,7 @@
       opacity: 0.94;
     }
     .eh-top    { top: -13px; left: 50%; transform: translateX(-50%); background: var(--marigold-soft); color: var(--ink); }
-    .eh-bottom { bottom: -13px; left: 50%; transform: translateX(-50%); background: var(--sky-soft); color: var(--ink); }
+    .eh-bottom { bottom: -16px; left: 50%; transform: translateX(-50%); background: var(--sky-soft); color: var(--ink); }
     .eh-left   { left: -66px; top: 50%; transform: translateY(-50%); background: var(--coral-soft); color: var(--ink); }
     .eh-right  { right: -72px; top: 50%; transform: translateY(-50%); background: var(--green-soft); color: var(--ink); }
 
@@ -235,7 +243,7 @@
       cursor: grab; will-change: transform; display: flex; flex-direction: column;
     }
     .swipe-card:active { cursor: grabbing; }
-    .swipe-card.peek { transform: scale(0.94) translateY(10px); opacity: 0.72; pointer-events: none; z-index: 1; }
+    .swipe-card.peek { transform: scale(0.95) translateY(7px); opacity: 0.65; pointer-events: none; z-index: 1; box-shadow: 4px 4px 0 var(--ink); }
     .swipe-card.top { z-index: 5; transition: transform 0.28s var(--spring), opacity 0.22s; }
     .swipe-card.dragging { transition: none; }
 
@@ -287,7 +295,7 @@
 
     .card-bottom-overlay {
       position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
-      padding: 12px 15px 18px; color: #fff; display: flex; flex-direction: column; gap: 5px;
+      padding: 12px 16px 26px; color: #fff; display: flex; flex-direction: column; gap: 5px;
     }
     .card-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
     .card-title-row h3 { font-size: 1.35rem; line-height: 1.12; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
@@ -322,14 +330,14 @@
 
     /* FIXED ACTION DOCK */
     .action-dock {
-      width: 100%; max-width: 440px; flex-shrink: 0;
-      display: grid; grid-template-columns: 1fr 1fr 0.76fr 1fr 1fr; gap: 7px; padding-top: 4px;
+      width: 100%; max-width: 452px; flex-shrink: 0;
+      display: grid; grid-template-columns: 1fr 1fr 0.78fr 1fr 1fr; gap: 8px; padding: 2px 3px 6px;
     }
     .dock-btn {
       font-family: inherit; font-weight: 800; font-size: 0.72rem;
-      padding: 7px 4px; border: 2px solid var(--ink); border-radius: 14px;
-      background: var(--surface); color: var(--ink); box-shadow: 2.5px 2.5px 0 var(--ink);
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      padding: 8px 4px; border: 2px solid var(--ink); border-radius: 15px;
+      background: var(--surface); color: var(--ink); box-shadow: 3px 3px 0 var(--ink);
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
       transition: transform 0.14s var(--spring), box-shadow 0.14s;
     }
     .dock-btn:hover { transform: translateY(-2px); box-shadow: 3.5px 4px 0 var(--ink); }
@@ -506,38 +514,56 @@
     .mob-badge { position: absolute; top: 5px; right: 16%; background: var(--coral); color: #fff; font-size: 0.64rem; font-weight: 900; padding: 1px 6px; border-radius: 999px; border: 1.5px solid var(--ink); }
 
     .toast {
-      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(90px);
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(16px);
+      opacity: 0; visibility: hidden;
       background: var(--ink); color: var(--marigold); font-weight: 800; font-size: 0.84rem;
       padding: 10px 18px; border-radius: 999px; border: 2px solid var(--marigold);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.28); z-index: 2000; transition: transform 0.28s var(--spring);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28); z-index: 2000;
+      transition: transform 0.24s var(--spring), opacity 0.2s ease, visibility 0.2s ease;
       pointer-events: none; text-align: center; max-width: 92vw;
     }
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
 
     footer.attribution { margin-top: 38px; padding-top: 14px; border-top: 2px dashed rgba(24,24,38,0.14); text-align: center; font-size: 0.74rem; color: var(--ink-soft); font-weight: 600; line-height: 1.5; }
+
+    @media (max-height: 740px) and (min-width: 641px) {
+      .swipe-viewport { gap: 8px; padding: 8px 16px 14px; }
+      .deck-arena { padding: 14px 0 16px; }
+      .deck-stage-wrap { max-height: 455px; width: min(86vw, 364px); }
+    }
 
     @media (max-width: 960px) {
       .tb-nav { display: none; }
       .mob-nav { display: grid; }
       .swipe-viewport {
         height: calc(100dvh - var(--topbar-h) - var(--mobnav-h) - env(safe-area-inset-bottom, 0px));
-        padding: 6px 10px 8px;
+        justify-content: space-between; gap: 8px; padding: 8px 12px 12px;
       }
       .page-wrap { padding-bottom: 96px; }
       .toast { bottom: calc(var(--mobnav-h) + 14px); }
     }
 
-    /* Pull left/right pills cleanly onto card edges on narrower screens so they never clip */
+    /* Clean unclipped 2-row filter/stats bar & edge pills on phones */
     @media (max-width: 640px) {
+      .swipe-strip { flex-direction: column; align-items: stretch; gap: 6px; padding: 0 2px 2px; }
+      .strip-left { width: 100%; justify-content: flex-start; flex-wrap: nowrap; gap: 6px; }
+      .extra-filter-tag { display: none; }
+      .strip-right { width: 100%; justify-content: space-between; }
+      .filter-pill, .deck-count-tag { min-height: 30px; font-size: 0.72rem; padding: 5px 10px; }
+      .deck-arena { padding: 14px 0 16px; }
       .eh-left  { left: -10px; font-size: 0.65rem; padding: 4px 8px; }
       .eh-right { right: -10px; font-size: 0.65rem; padding: 4px 8px; }
       .eh-top, .eh-bottom { font-size: 0.66rem; padding: 4px 9px; }
+      .eh-bottom { bottom: -14px; }
       .brand-logo-wide { display: none; }
       .brand-logo-icon { display: block; }
       .topbar { padding: 0 10px; gap: 6px; }
       .meta-pill { font-size: 0.7rem; padding: 5px 8px; }
       .deck-stage-wrap { width: min(88vw, 340px); max-height: 100%; aspect-ratio: 4 / 4.75; }
+      .card-bottom-overlay { padding: 10px 14px 22px; }
       .card-title-row h3 { font-size: 1.2rem; }
+      .action-dock { gap: 6px; padding: 2px 2px 4px; }
+      .dock-btn { padding: 6px 3px; }
       .grid { grid-template-columns: 1fr; }
       .slot-grid { grid-template-columns: 1fr; }
     }
@@ -1818,6 +1844,9 @@
 
     function setView(v) {
       state.view = v;
+      clearTimeout(toastT);
+      const toastEl = document.getElementById("toast");
+      if (toastEl) toastEl.classList.remove("show");
       document.querySelectorAll(".nav-pill, .mob-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
       document.body.classList.toggle("lock-scroll", v === "swipe");
       if (v === "watchlist") {
@@ -1887,9 +1916,10 @@
             <button class="filter-pill ${f.recent ? "recent-on" : ""}" onclick="toggleRecentQuick()">
               🆕 Last 30 Days
             </button>
-            ${tags.filter(t => t !== "Last 30 Days").slice(0, 3).map(t => `<span class="filter-pill has-filters" onclick="openFilterModal()">${esc(t)}</span>`).join("")}
+            ${tags.filter(t => t !== "Last 30 Days").slice(0, 4).map(t => `<span class="filter-pill has-filters extra-filter-tag" onclick="openFilterModal()">${esc(t)}</span>`).join("")}
+            ${tags.length ? `<button class="filter-pill" style="background:var(--coral-soft);" onclick="resetSwipeFilters()" title="Reset filters to defaults">✕ Clear</button>` : ""}
           </div>
-          <div style="display:flex; align-items:center; gap:7px;">
+          <div class="strip-right">
             ${(() => {
               const ds = getDeckStats();
               if (liveLoading && !ds.loadedCount) return `<span class="deck-count-tag">⏳ Loading...</span>`;
