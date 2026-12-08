@@ -8,12 +8,10 @@
   <link rel="icon" type="image/png" href="assets/logo-icon.png" />
   <link rel="apple-touch-icon" href="assets/logo-icon.png" />
   <meta property="og:title" content="SofaMatch — Swipe. Match. Watch Tonight." />
-  <meta property="og:description" content="Pick your country & streaming services, swipe privately, and settle what to watch tonight." />
+  <meta property="og:description" content="Stop spending an hour trying to agree on what to watch. Swipe privately on your streaming apps and build your shared SofaList." />
   <meta property="og:image" content="assets/logo-square.png" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Privacy-first: zero third-party font or analytics requests -->
 
   <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -58,7 +56,7 @@
 
     html, body {
       height: 100%;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
       background-color: var(--bg);
       background-image: radial-gradient(rgba(24,24,38,0.065) 1.3px, transparent 1.3px);
       background-size: 20px 20px;
@@ -68,7 +66,7 @@
 
     body.lock-scroll { overflow: hidden; height: 100dvh; }
 
-    h1, h2, h3, .serif { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.02em; }
+    h1, h2, h3, .serif { font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif; letter-spacing: -0.02em; }
     #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
 
     /* TOP BAR */
@@ -85,7 +83,7 @@
     .brand-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); flex-shrink: 0; }
     .brand-logo-wide { height: 36px; width: auto; border-radius: 10px; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); background: #FCEFC5; display: block; }
     .brand-logo-icon { display: none; height: 34px; width: 34px; border-radius: 10px; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); object-fit: cover; }
-    .brand-fallback { display: none; font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.2rem; background: var(--marigold); padding: 4px 10px; border: 2px solid var(--ink); border-radius: 10px; }
+    .brand-fallback { display: none; font-family: 'Iowan Old Style', Georgia, serif; font-weight: 900; font-size: 1.2rem; background: var(--marigold); padding: 4px 10px; border: 2px solid var(--ink); border-radius: 10px; }
 
     .tb-nav { display: flex; align-items: center; gap: 6px; }
     .nav-pill {
@@ -472,6 +470,9 @@
     .ta-box { width: 100%; min-height: 110px; font-family: inherit; font-size: 0.81rem; line-height: 1.45; padding: 10px; border: var(--border); border-radius: 13px; background: var(--surface); color: var(--ink); resize: vertical; margin-bottom: 10px; }
     .info-box { background: var(--mint-soft); border: 2px solid var(--ink); border-radius: 13px; padding: 10px 12px; font-size: 0.8rem; font-weight: 700; margin-bottom: 12px; line-height: 1.45; }
     .privacy-box { background: var(--marigold-soft); border: 2px solid var(--ink); border-radius: 13px; padding: 10px 12px; font-size: 0.78rem; font-weight: 700; margin-bottom: 12px; line-height: 1.45; }
+    .story-box { background: linear-gradient(135deg, #FFF3C7 0%, #FFE4E4 100%); border: 2px solid var(--ink); border-radius: 14px; padding: 11px 13px; font-size: 0.8rem; font-weight: 700; margin: 10px 0 12px; line-height: 1.48; }
+    .danger-box { background: #FFF1F2; border: 2px dashed #DC2626; border-radius: 14px; padding: 12px; margin-top: 10px; }
+    .link-btn { background: none; border: none; color: var(--ink); font-family: inherit; font-weight: 800; font-size: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
     .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
     .slot-card { padding: 14px 10px; border: 2px solid var(--ink); border-radius: 16px; box-shadow: var(--shadow-sm); cursor: pointer; text-align: center; font-family: inherit; }
 
@@ -588,7 +589,7 @@
       <nav class="tb-nav" aria-label="Main navigation">
         <button class="nav-pill active" data-view="swipe" onclick="setView('swipe')">🔥 Swipe <span class="nav-badge" id="cnt-left">0</span></button>
         <button class="nav-pill" data-view="browse" onclick="setView('browse')">📋 Browse <span class="nav-badge" id="cnt-total">0</span></button>
-        <button class="nav-pill matches-pill" id="top-matches-btn" data-view="watchlist" onclick="setView('watchlist')">🍿 Matches <span class="nav-badge" id="cnt-matches">0</span></button>
+        <button class="nav-pill matches-pill" id="top-matches-btn" data-view="watchlist" onclick="setView('watchlist')">🍿 SofaList <span class="nav-badge" id="cnt-matches">0</span></button>
         <button class="nav-pill" data-view="watched" onclick="setView('watched')">✅ Seen <span class="nav-badge" id="cnt-watched">0</span></button>
       </nav>
     </div>
@@ -596,21 +597,21 @@
     <div class="tb-right">
       <button id="profile-pill" class="meta-pill meta-p1" onclick="openProfileModal()" title="Edit your name & icon">🦊 You</button>
       <button id="region-pill" class="meta-pill" onclick="openRegionModal()" title="Country & streaming services">⚙️ Services</button>
-      <button id="room-pill" class="meta-pill meta-local" onclick="openRoomHub()" title="Room code, live status & save link">🟢 Room</button>
-      <button class="icon-btn" onclick="openTour(true)" title="How to swipe">?</button>
+      <button id="room-pill" class="meta-pill meta-local" onclick="openRoomHub()" title="SofaRoom code, live sync, save link & privacy">🟢 SofaRoom</button>
+      <button class="icon-btn" onclick="openTour(true)" title="How SofaMatch works">?</button>
     </div>
   </header>
 
   <!-- BANNERS -->
   <div id="new-match-banner" class="top-banner banner-matches">
-    <span id="new-match-banner-text">🎉 New SofaMatches unlocked while you were away!</span>
-    <button class="btn btn-sm btn-marigold" onclick="dismissNewMatchBanner(true)">See Matches →</button>
+    <span id="new-match-banner-text">🎉 New SofaMatches added to your SofaList while you were away!</span>
+    <button class="btn btn-sm btn-marigold" onclick="dismissNewMatchBanner(true)">Open SofaList →</button>
     <button class="btn btn-sm" onclick="dismissNewMatchBanner(false)">Dismiss</button>
   </div>
 
   <div id="save-reminder-banner" class="top-banner banner-save">
-    <span>🔖 New shows drop every week — save your room link so you can always come back and swipe the latest releases!</span>
-    <button class="btn btn-sm btn-cobalt" onclick="openRoomHub('save'); dismissSaveReminder();">✉️ Email Link to Myself</button>
+    <span>🔖 New shows drop every week — save your SofaRoom link so you can jump back in and swipe fresh releases anytime!</span>
+    <button class="btn btn-sm btn-cobalt" onclick="openRoomHub('save'); dismissSaveReminder();">✉️ Save SofaRoom Link</button>
     <button class="btn btn-sm" onclick="dismissSaveReminder()">Got it</button>
   </div>
 
@@ -622,38 +623,40 @@
     <button class="mob-nav-btn active" data-view="swipe" onclick="setView('swipe')"><span class="mn-ic">🔥</span><span>Swipe</span></button>
     <button class="mob-nav-btn" data-view="browse" onclick="setView('browse')"><span class="mn-ic">📋</span><span>Browse</span></button>
     <button class="mob-nav-btn" id="mob-matches-btn" data-view="watchlist" onclick="setView('watchlist')">
-      <span class="mn-ic">🍿</span><span>Matches</span><span class="mob-badge" id="mob-cnt-matches">0</span>
+      <span class="mn-ic">🍿</span><span>SofaList</span><span class="mob-badge" id="mob-cnt-matches">0</span>
     </button>
     <button class="mob-nav-btn" data-view="watched" onclick="setView('watched')"><span class="mn-ic">✅</span><span>Seen</span></button>
   </nav>
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- 1. Room Lobby Modal -->
+  <!-- 1. SofaRoom Lobby Modal -->
   <div id="lobby-overlay" class="overlay">
     <div class="modal">
       <button class="m-close" onclick="closeModal('lobby-overlay')" aria-label="Close">✕</button>
-      <div class="badge-ink">SofaMatch · Zero Accounts</div>
-      <h2 style="font-size:1.5rem;">Set Up Your Room</h2>
-      <p style="font-size:0.82rem; color:var(--ink-soft); font-weight:600; margin-top:3px;">Your room saves permanently and syncs live — no logins, no personal data collected.</p>
+      <div class="badge-ink">SofaMatch · No Accounts Required</div>
+      <h2 style="font-size:1.52rem;">End the 45-Minute Scroll Debate</h2>
+      <div class="story-box">
+        Everyone hates wasting an evening scrolling apps, feeling uninspired, or never agreeing on new shows as they drop. Pick your streaming services, swipe privately on your own time, and SofaMatch builds your shared <strong>SofaList</strong> the instant you both say yes.
+      </div>
 
       <div class="m-tabs">
-        <button class="m-tab active" id="ltab-create" onclick="switchLobbyTab('create')">✨ Create New Room</button>
-        <button class="m-tab" id="ltab-join" onclick="switchLobbyTab('join')">🔑 Join Partner's Room</button>
+        <button class="m-tab active" id="ltab-create" onclick="switchLobbyTab('create')">✨ Claim a SofaRoom</button>
+        <button class="m-tab" id="ltab-join" onclick="switchLobbyTab('join')">🔑 Join a SofaRoom</button>
       </div>
 
       <div id="lobby-notice" class="info-box" style="display:none;"></div>
 
       <div id="lobby-existing-wrap" style="display:none; margin-bottom:12px;">
-        <p class="f-label">Returning to this room?</p>
+        <p class="f-label">Returning to this SofaRoom?</p>
         <div id="lobby-existing-slots" class="slot-grid"></div>
       </div>
 
       <div id="lobby-join-code-wrap" style="display:none; margin-bottom:12px;">
-        <label class="f-label" for="join-code-input">6-Character Room Code (or Backup Code):</label>
+        <label class="f-label" for="join-code-input">SofaRoom Code (or Backup Code):</label>
         <div style="display:flex; gap:8px;">
-          <input id="join-code-input" class="input-box" style="flex:1; text-transform:uppercase; font-weight:800;" placeholder="e.g. 75D6PB" />
-          <button class="btn btn-mint" onclick="lookupRoomForJoin()">Find Room</button>
+          <input id="join-code-input" class="input-box" style="flex:1; text-transform:uppercase; font-weight:800;" placeholder="e.g. 75D6PB or K9M4P2TX" />
+          <button class="btn btn-mint" onclick="lookupRoomForJoin()">Find SofaRoom</button>
         </div>
       </div>
 
@@ -675,7 +678,10 @@
           <div id="lobby-services-grid" class="service-grid"></div>
         </div>
 
-        <button id="lobby-submit-btn" class="btn btn-coral" style="width:100%; padding:12px;" onclick="submitLobby()">Create Room &amp; Start Swiping</button>
+        <button id="lobby-submit-btn" class="btn btn-coral" style="width:100%; padding:12px;" onclick="submitLobby()">Claim SofaRoom &amp; Start Swiping</button>
+        <p style="font-size:0.72rem; color:var(--ink-soft); font-weight:600; text-align:center; margin-top:9px; line-height:1.45;">
+          No logins, no emails, no tracking cookies. Only your chosen display name and swipes are stored to sync your SofaRoom. <button type="button" class="link-btn" onclick="openPrivacyModal()">Privacy &amp; Data</button>
+        </p>
       </div>
     </div>
   </div>
@@ -698,7 +704,7 @@
       </div>
 
       <p style="font-size:0.75rem; color:var(--ink-soft); font-weight:700; margin-bottom:14px;">
-        Your choices stay private until you both say yes. Save your room link to come back anytime for new releases!
+        Your swipes stay completely private until you both say yes — creating an instant <strong>SofaMatch</strong> on your shared <strong>SofaList</strong>.
       </p>
 
       <div style="display:flex; gap:8px;">
@@ -708,43 +714,60 @@
     </div>
   </div>
 
-  <!-- 3. Room Hub Modal -->
+  <!-- 3. SofaRoom Hub Modal -->
   <div id="room-overlay" class="overlay">
     <div class="modal">
       <button class="m-close" onclick="closeModal('room-overlay')" aria-label="Close">✕</button>
-      <div class="badge-ink">Live Room &amp; Sharing</div>
-      <h2 style="font-size:1.48rem;">Room <span id="rh-code">------</span></h2>
+      <div class="badge-ink">SofaRoom Hub · Live Sync</div>
+      <h2 style="font-size:1.48rem;">SofaRoom <span id="rh-code">------</span></h2>
 
       <div id="rh-status-box" class="info-box" style="margin-top:10px;"></div>
 
       <div class="privacy-box">
-        🔖 <strong>Save your room for later:</strong> New shows &amp; movies drop constantly. Because SofaMatch never uses accounts or stores personal data, bookmark or email yourself this link so you can always come back and swipe the latest releases without losing your matches.
+        🔖 <strong>Save your SofaRoom for later:</strong> Fresh shows &amp; films drop every week. Because SofaMatch never requires logins or stores emails, bookmark or email yourself this link so you can always jump back in to swipe new releases without losing your SofaList.
       </div>
 
       <div class="m-tabs">
-        <button class="m-tab active" id="rtab-invite" onclick="switchRoomTab('invite')">💬 Invite Partner</button>
-        <button class="m-tab" id="rtab-save" onclick="switchRoomTab('save')">🔖 Save Room Link</button>
-        <button class="m-tab" id="rtab-backup" onclick="switchRoomTab('backup')">📥 Backup Code</button>
+        <button class="m-tab active" id="rtab-invite" onclick="switchRoomTab('invite')">💬 Invite</button>
+        <button class="m-tab" id="rtab-save" onclick="switchRoomTab('save')">🔖 Save Link</button>
+        <button class="m-tab" id="rtab-privacy" onclick="switchRoomTab('privacy')">🔒 Data &amp; Erase</button>
+        <button class="m-tab" id="rtab-backup" onclick="switchRoomTab('backup')">📥 Backup</button>
       </div>
 
       <div id="rpanel-invite">
         <label class="f-label" for="wa-invite-text">Invite Message (editable):</label>
         <textarea id="wa-invite-text" class="ta-box"></textarea>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button class="btn btn-marigold" style="flex:1;" onclick="copyField('wa-invite-text', 'Copied invite message!')">📋 Copy Invite</button>
+          <button class="btn btn-marigold" style="flex:1;" onclick="copyField('wa-invite-text', 'Copied SofaRoom invite!')">📋 Copy Invite</button>
           <a id="wa-invite-btn" class="btn btn-wa" style="flex:1;" href="#" target="_blank" rel="noopener noreferrer">💬 Send on WhatsApp</a>
         </div>
       </div>
 
       <div id="rpanel-save" style="display:none;">
         <p style="font-size:0.81rem; color:var(--ink-soft); font-weight:600; margin-bottom:10px;">
-          Email the room link to yourself using your own email app — SofaMatch never sees or stores your email address. Come back anytime to swipe newly released titles or add streaming services.
+          Email the SofaRoom link to yourself using your own email app — SofaMatch never sees or stores your email address. Come back anytime to swipe newly released titles or add streaming services.
         </p>
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <a id="mailto-self-btn" class="btn btn-cobalt" href="#">✉️ Email Room Link to Myself</a>
-          <button class="btn btn-marigold" onclick="copyRoomLink()">🔗 Copy Direct Room Link</button>
-          <button class="btn" onclick="openLobby('join'); closeModal('room-overlay');">🚪 Switch or Join Another Room</button>
+          <a id="mailto-self-btn" class="btn btn-cobalt" href="#">✉️ Email SofaRoom Link to Myself</a>
+          <button class="btn btn-marigold" onclick="copyRoomLink()">🔗 Copy Direct SofaRoom Link</button>
+          <button class="btn" onclick="openLobby('join'); closeModal('room-overlay');">🚪 Switch or Join Another SofaRoom</button>
           <button class="btn btn-sm" onclick="reconnectCloud()">🔄 Refresh Live Sync</button>
+        </div>
+      </div>
+
+      <div id="rpanel-privacy" style="display:none;">
+        <p style="font-size:0.81rem; color:var(--ink-soft); font-weight:600; margin-bottom:10px; line-height:1.48;">
+          You stay in full control of your data. Read our <button type="button" class="link-btn" onclick="openPrivacyModal()">Privacy &amp; Data Notice</button> or erase your swipes anytime below.
+        </p>
+        <div class="danger-box">
+          <div style="font-weight:800; font-size:0.8rem; color:#991B1B; margin-bottom:8px;">GDPR Right to Erasure</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn btn-sm" style="border-color:#DC2626; color:#991B1B;" onclick="clearMyDataAndLeave()">🧹 Clear My Swipes &amp; Leave SofaRoom</button>
+            <button class="btn btn-sm btn-coral" onclick="deleteEntireSofaRoom()">🗑️ Delete Entire SofaRoom Permanently</button>
+          </div>
+          <p style="font-size:0.72rem; color:#7F1D1D; font-weight:600; margin-top:8px; line-height:1.4;">
+            <strong>Clear My Swipes</strong> removes only your name &amp; votes and clears this browser. <strong>Delete Entire SofaRoom</strong> permanently deletes the shared database record for both people.
+          </p>
         </div>
       </div>
 
@@ -761,13 +784,13 @@
     <div class="modal">
       <button class="m-close" onclick="closeModal('region-overlay')" aria-label="Close">✕</button>
       <div class="badge-ink">Country &amp; Streaming Services</div>
-      <h2 style="font-size:1.48rem; margin-bottom:6px;">Manage Room Services</h2>
+      <h2 style="font-size:1.48rem; margin-bottom:6px;">Manage SofaRoom Services</h2>
       <p style="font-size:0.81rem; color:var(--ink-soft); font-weight:600; margin-bottom:10px;">
         Either partner can add or remove services anytime — changes sync live to both of you without affecting existing matches.
       </p>
 
       <div class="active-srv-summary">
-        <div style="font-size:0.73rem; font-weight:800; text-transform:uppercase; margin-bottom:5px;">Currently Selected for This Room:</div>
+        <div style="font-size:0.73rem; font-weight:800; text-transform:uppercase; margin-bottom:5px;">Currently Selected for This SofaRoom:</div>
         <div id="edit-active-summary" class="prov-row"></div>
       </div>
 
@@ -849,28 +872,29 @@
     </div>
   </div>
 
-  <!-- 8. Match Celebration Modal -->
+  <!-- 8. SofaMatch Celebration Modal -->
   <div id="match-overlay" class="overlay">
     <div class="modal" style="text-align:center; max-width:440px;">
       <button class="m-close" onclick="closeModal('match-overlay')" aria-label="Close">✕</button>
-      <div id="match-tier-badge" class="badge-ink" style="background:var(--coral); color:#fff;">🍿 YOUR NEXT WATCH!</div>
+      <div class="badge-ink" style="background:var(--ink); color:var(--marigold);">🎉 IT'S A SOFAMATCH!</div><br/>
+      <div id="match-tier-badge" class="badge-ink" style="background:var(--coral); color:#fff;">🍿 YOUR NEXT WATCH</div>
       <h2 id="match-title" style="font-size:1.58rem; margin:6px 0;"></h2>
       <p id="match-sub" style="font-weight:700; font-size:0.85rem; color:var(--ink-soft); margin-bottom:12px;"></p>
       <div id="match-poster-slot" style="border-radius:16px; overflow:hidden; border:2px solid var(--ink); margin-bottom:14px;"></div>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
         <button class="btn btn-marigold" onclick="closeModal('match-overlay')">Keep Swiping</button>
-        <button class="btn btn-coral" onclick="closeModal('match-overlay'); setView('watchlist');">View Matches</button>
+        <button class="btn btn-coral" onclick="closeModal('match-overlay'); setView('watchlist');">Open SofaList</button>
         <a id="match-trailer-btn" class="btn btn-cobalt" href="#" target="_blank" rel="noopener noreferrer">▶ Trailer</a>
       </div>
     </div>
   </div>
 
-  <!-- 9. Roulette Modal -->
+  <!-- 9. SofaSpin Modal -->
   <div id="roulette-overlay" class="overlay">
     <div class="modal" style="text-align:center; max-width:440px;">
       <button class="m-close" onclick="closeModal('roulette-overlay')" aria-label="Close">✕</button>
-      <div class="badge-ink">🎲 Can't Decide?</div>
-      <h2 style="font-size:1.52rem;">Tonight's Random Pick</h2>
+      <div class="badge-ink">🎲 SofaSpin · Instant Tie-Breaker</div>
+      <h2 style="font-size:1.52rem;">Tonight's SofaSpin Winner</h2>
       <p id="roul-note" style="font-size:0.81rem; color:var(--ink-soft); font-weight:700; margin:4px 0 12px;"></p>
       <div style="background:var(--surface); border:2px solid var(--ink); border-radius:18px; overflow:hidden; margin-bottom:14px;">
         <div id="roul-poster" style="height:170px; position:relative; border-bottom:2px solid var(--ink);"></div>
@@ -890,8 +914,9 @@
   <div id="share-overlay" class="overlay">
     <div class="modal modal-wide">
       <button class="m-close" onclick="closeModal('share-overlay')" aria-label="Close">✕</button>
-      <div class="badge-ink">📤 Share Your SofaMatch Results</div>
-      <h2 style="font-size:1.48rem; margin-bottom:12px;">Create a Shareable Image &amp; Post</h2>
+      <div class="badge-ink">📤 Share Your SofaList</div>
+      <h2 style="font-size:1.48rem; margin-bottom:4px;">Share Your SofaMatch &amp; Invite Friends</h2>
+      <p style="font-size:0.8rem; color:var(--ink-soft); font-weight:600; margin-bottom:12px;">Show off tonight's pick and save your friends from their own 45-minute scrolling debates.</p>
 
       <div class="share-layout">
         <div class="share-preview-box">
@@ -903,7 +928,7 @@
           <label class="f-label">1. Image Style:</label>
           <div class="m-tabs" style="margin-top:4px; margin-bottom:10px;">
             <button class="m-tab active" id="stab-spotlight" onclick="setShareMode('spotlight')">🎬 Top Pick Poster</button>
-            <button class="m-tab" id="stab-list" onclick="setShareMode('list')">📋 Watchlist Lineup</button>
+            <button class="m-tab" id="stab-list" onclick="setShareMode('list')">📋 Our SofaList</button>
           </div>
 
           <div id="share-spotlight-opts">
@@ -913,6 +938,7 @@
             <label class="f-label" for="share-headline-select">Headline Overlay:</label>
             <select id="share-headline-select" class="select-box" style="width:100%; margin-bottom:10px;" onchange="shareState.headlineKey=this.value; refreshShareStudio();">
               <option value="decided">We finally decided on our next show/movie to watch</option>
+              <option value="debate">No more 45-minute scrolling debates.</option>
               <option value="settled">Sofa debate: officially settled.</option>
               <option value="tonight">Tonight's SofaMatch winner</option>
             </select>
@@ -961,6 +987,43 @@
             Tip: On phones, <strong>Share Now</strong> opens your share sheet with the PNG attached and automatically copies your caption for Instagram/TikTok.
           </p>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. PRIVACY & DATA NOTICE MODAL (UK/EU GDPR Transparent Summary) -->
+  <div id="privacy-overlay" class="overlay">
+    <div class="modal" style="max-width:540px;">
+      <button class="m-close" onclick="closeModal('privacy-overlay')" aria-label="Close">✕</button>
+      <div class="badge-ink">🔒 Privacy &amp; Data Notice</div>
+      <h2 style="font-size:1.48rem; margin-bottom:8px;">How SofaMatch Handles Your Data</h2>
+      <p style="font-size:0.83rem; color:var(--ink-soft); font-weight:600; line-height:1.5; margin-bottom:12px;">
+        SofaMatch is a free, non-commercial app built to end the nightly "what should we watch?" debate without forcing you to hand over an email or create another account.
+      </p>
+
+      <div class="info-box">
+        <strong>What we store (and why):</strong><br/>
+        • Your chosen display name &amp; emoji icon (no real name required — use nicknames if you prefer).<br/>
+        • Your selected country, streaming services, and swipe votes (Must, Maybe, Seen, Pass).<br/>
+        • An anonymous random SofaRoom code so you and your partner can sync live.<br/>
+        • Browser <code>localStorage</code> and an anonymous Firebase session token strictly necessary to keep your SofaRoom synced.
+      </div>
+
+      <div class="privacy-box">
+        <strong>What we NEVER collect:</strong><br/>
+        • No accounts, passwords, email addresses, or phone numbers.<br/>
+        • No advertising cookies, behavioural tracking, or third-party analytics.<br/>
+        • No external font trackers (all typography renders locally on your device).<br/>
+        • The "Email SofaRoom Link to Myself" button simply opens your own mail app — SofaMatch never sees your address.
+      </div>
+
+      <p style="font-size:0.78rem; color:var(--ink-soft); font-weight:600; line-height:1.5; margin-bottom:12px;">
+        <strong>Infrastructure providers:</strong> Standard web requests (which automatically include your IP address) pass through <strong>GitHub Pages</strong> (hosting), <strong>Google Firebase</strong> (anonymous live sync), <strong>Cloudflare Workers</strong> (API proxy), and <strong>TMDB</strong> (posters &amp; show metadata).
+      </p>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn btn-sm" style="flex:1; border-color:#DC2626; color:#991B1B;" onclick="closeModal('privacy-overlay'); openRoomHub('privacy');">🧹 Manage or Erase My Data</button>
+        <button class="btn btn-sm btn-mint" style="flex:0.8;" onclick="closeModal('privacy-overlay')">Got It</button>
       </div>
     </div>
   </div>
@@ -1202,9 +1265,29 @@
     }
 
     function matchTierMeta(tier) {
-      if (tier === 3) return { label: "🍿 Your Next Watch", cls: "mp-perfect", cardCls: "tier-perfect", desc: "You both said Must Watch!" };
-      if (tier === 2) return { label: "⭐ On the List", cls: "mp-strong", cardCls: "tier-strong", desc: "One Must Watch + one Maybe" };
-      return { label: "👀 Worth a Look", cls: "mp-partial", cardCls: "", desc: "You both said Maybe" };
+      if (tier === 3) return { label: "🍿 Your Next Watch", cls: "mp-perfect", cardCls: "tier-perfect", desc: "It's a top SofaMatch — you both said Must Watch!" };
+      if (tier === 2) return { label: "⭐ On the SofaList", cls: "mp-strong", cardCls: "tier-strong", desc: "One Must Watch + one Maybe" };
+      return { label: "👀 Maybe Pile", cls: "mp-partial", cardCls: "", desc: "You both said Maybe" };
+    }
+
+    function safePosterUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (s.startsWith("/") && /^\/[A-Za-z0-9._-]+$/.test(s)) return "https://image.tmdb.org/t/p/w500" + s;
+      if (/^https:\/\/[A-Za-z0-9.-]+\/[^\s"'<>]+$/i.test(s)) return s;
+      return "";
+    }
+
+    function compactPosterForStorage(raw) {
+      const safe = safePosterUrl(raw);
+      if (!safe) return "";
+      const m = safe.match(/^https:\/\/image\.tmdb\.org\/t\/p\/w\d+(\/[A-Za-z0-9._-]+)$/);
+      return m ? m[1] : safe;
+    }
+
+    function safeTrailerKey(raw) {
+      const s = String(raw || "").trim();
+      return /^[A-Za-z0-9_-]{6,20}$/.test(s) ? s : "";
     }
 
     function getRewatchInfo(id) {
@@ -1289,9 +1372,9 @@
 
     function trailerUrl(item) {
       const det = detailsCache[item.id];
-      const key = (det && det.trailerKey) || item.trailerKey;
+      const key = safeTrailerKey((det && det.trailerKey) || (item && item.trailerKey));
       if (key) return `https://www.youtube.com/watch?v=${encodeURIComponent(key)}`;
-      return "https://www.youtube.com/results?search_query=" + encodeURIComponent(item.title + " official trailer");
+      return "https://www.youtube.com/results?search_query=" + encodeURIComponent((item && item.title ? item.title : "movie") + " official trailer");
     }
 
     function regionName(cc) {
@@ -1525,7 +1608,16 @@
       const live = allRegionItems.find(i => String(i.id) === String(id));
       if (live) return live;
       const snap = (state.savedTitles || {})[String(id)];
-      if (snap) return { ...snap, unavailable: true };
+      if (snap) {
+        const det = detailsCache[snap.id] || {};
+        return {
+          ...snap,
+          poster: safePosterUrl(snap.poster),
+          status: det.status || snap.status || (snap.year ? `${snap.year} · ${snap.type === "tv" ? "TV Series" : "Movie"}` : (snap.type === "tv" ? "TV Series" : "Movie")),
+          synopsis: det.synopsis || snap.synopsis || "Saved in your SofaList — tap Trailer or Info for details.",
+          unavailable: true
+        };
+      }
       return null;
     }
 
@@ -1571,15 +1663,24 @@
     function countLiked(slot) { return Object.keys(state[slot].votes || {}).filter(id => isLiked(slot, id)).length; }
     function countTotalVotes(slot) { return Object.keys(state[slot].votes || {}).filter(id => getVote(slot, id) !== 0).length; }
 
+    // Ultra-compact snapshot (~160 bytes vs ~700 bytes) so rooms never hit Firestore's 1 MiB document ceiling
     function snapshotTitle(item) {
       if (!item) return null;
+      const key = String(item.id);
+      if (state.savedTitles && state.savedTitles[key]) return null; // Already stored — skip redundant write
       const snap = {
-        id: item.id, tmdbId: item.tmdbId || null, type: item.type, title: item.title, genre: item.genre,
-        score: item.score, rtScore: item.rtScore || null, status: item.status, year: item.year || "",
-        synopsis: item.synopsis, poster: item.poster || "", trailerKey: item.trailerKey || "",
-        providers: item.providers || []
+        id: key,
+        tmdbId: item.tmdbId || null,
+        type: item.type === "movie" ? "movie" : "tv",
+        title: String(item.title || "Untitled").slice(0, 120),
+        genre: String(item.genre || "Drama").slice(0, 30),
+        score: item.score || null,
+        rtScore: item.rtScore || null,
+        year: String(item.year || "").slice(0, 4),
+        poster: compactPosterForStorage(item.poster),
+        providers: (item.providers || []).slice(0, 3)
       };
-      state.savedTitles[String(item.id)] = snap;
+      state.savedTitles[key] = snap;
       return snap;
     }
 
@@ -1632,10 +1733,17 @@
       });
     }
 
+    // 8-character cryptographically random SofaRoom code (~1.1 trillion combinations; 6-char legacy rooms stay 100% compatible)
     function genRoomCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const bytes = new Uint8Array(8);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < 8; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
       let out = "";
-      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      for (let i = 0; i < 8; i++) out += chars[bytes[i] % chars.length];
       return out;
     }
 
@@ -1784,7 +1892,7 @@
     // POSTER & PROVIDER MARKUP
     function gridPosterMarkup(item) {
       const th = GENRE_THEME[item.genre] || GENRE_THEME["Drama"];
-      const imgUrl = item.poster || "";
+      const imgUrl = safePosterUrl(item.poster);
       const typeLabel = item.type === "movie" ? "🎬 Movie" : "📺 Series";
       const rev = formatReviewBadge(item);
       return `
@@ -1825,11 +1933,11 @@
 
       const rp = document.getElementById("room-pill");
       if (cloudStatus === "live") {
-        rp.textContent = `🟢 Room: ${state.roomCode}`; rp.className = "meta-pill meta-live";
+        rp.textContent = `🟢 SofaRoom: ${state.roomCode}`; rp.className = "meta-pill meta-live";
       } else if (cloudStatus === "connecting") {
         rp.textContent = `⏳ Syncing...`; rp.className = "meta-pill meta-local";
       } else {
-        rp.textContent = `🟡 Room: ${state.roomCode || "Local"}`; rp.className = "meta-pill meta-local";
+        rp.textContent = `🟡 SofaRoom: ${state.roomCode || "Local"}`; rp.className = "meta-pill meta-local";
       }
 
       const mCnt = countMatches();
@@ -1926,7 +2034,7 @@
               const leftStr = `${ds.isEstimate ? "~" : ""}${fmtNum(ds.unswipedCount)}`;
               return `<span class="deck-count-tag" title="Highest-rated first · ${fmtNum(ds.catalogTotal)} total matching titles in TMDB (${fmtNum(ds.loadedCount)} loaded)">✅ ${fmtNum(ds.swipedInLoaded)} swiped <span class="dct-muted">·</span> 🔥 ${leftStr} left</span>`;
             })()}
-            <button class="filter-pill" style="background:var(--marigold-soft);" onclick="openRoulette()" title="Random Pick">🎲</button>
+            <button class="filter-pill" style="background:var(--marigold-soft);" onclick="openRoulette()" title="SofaSpin — Pick one for us">🎲</button>
           </div>
         </div>
       `;
@@ -1949,7 +2057,7 @@
             <p style="font-size:0.85rem; color:var(--ink-soft); font-weight:600; margin-bottom:14px;">You've swiped through this batch — grab the next batch or check your matches.</p>
             <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
               <button class="btn btn-mint" onclick="fetchCatalogPage(false)">➕ Load More Titles</button>
-              <button class="btn btn-coral" onclick="setView('watchlist')">🍿 View Matches (${mCnt})</button>
+              <button class="btn btn-coral" onclick="setView('watchlist')">🍿 Open SofaList (${mCnt})</button>
             </div>
           `;
         } else if (tags.length > 0) {
@@ -1959,7 +2067,7 @@
             <p style="font-size:0.84rem; color:var(--ink-soft); font-weight:600; margin-bottom:14px;">Broaden your filters (like release era, score, or languages) to unlock more titles.</p>
             <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
               <button class="btn btn-mint" onclick="resetSwipeFilters()">Reset Filters</button>
-              <button class="btn btn-coral" onclick="setView('watchlist')">🍿 View Matches (${mCnt})</button>
+              <button class="btn btn-coral" onclick="setView('watchlist')">🍿 Open SofaList (${mCnt})</button>
             </div>
           `;
         } else if (!partner.name || pVotes === 0) {
@@ -1967,11 +2075,11 @@
             <div style="font-size:2.5rem; margin-bottom:8px;">🎉</div>
             <h2 style="font-size:1.48rem; margin-bottom:8px;">You've swiped everything!</h2>
             <p style="font-size:0.85rem; color:var(--ink-soft); font-weight:600; margin-bottom:12px; line-height:1.48;">
-              Share this room with your partner to reveal your matches — and save your room link so you can come back anytime for new releases!
+              Send your SofaRoom link to your partner so they can swipe privately — your shared <strong>SofaList</strong> unlocks live as soon as they start! Save the link so you can come back whenever new shows drop.
             </p>
             <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-              <button class="btn btn-wa" onclick="openRoomHub('invite')">💬 Share Room with Partner</button>
-              <button class="btn btn-cobalt" onclick="openRoomHub('save')">✉️ Email Room Link to Myself</button>
+              <button class="btn btn-wa" onclick="openRoomHub('invite')">💬 Share SofaRoom</button>
+              <button class="btn btn-cobalt" onclick="openRoomHub('save')">✉️ Email Link to Myself</button>
               <button class="btn" onclick="openRegionModal()">⚙️ Add More Services</button>
             </div>
           `;
@@ -1980,11 +2088,11 @@
             <div style="font-size:2.4rem; margin-bottom:6px;">🍿</div>
             <h2 style="font-size:1.48rem; margin-bottom:6px;">You're all caught up!</h2>
             <p style="font-size:0.84rem; color:var(--ink-soft); font-weight:700; margin-bottom:14px;">
-              ${esc(partner.icon)} ${esc(partner.name)} has swiped ${pVotes} titles. Save your room link so you can come back next week when new shows &amp; movies drop!
+              ${esc(partner.icon)} ${esc(partner.name)} has swiped ${pVotes} titles. Save your SofaRoom link so you can come back next week when fresh shows &amp; movies drop!
             </p>
             <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-              <button class="btn btn-coral" onclick="setView('watchlist')">🍿 See Your Matches (${mCnt})</button>
-              <button class="btn btn-cobalt" onclick="openRoomHub('save')">🔖 Save Room Link</button>
+              <button class="btn btn-coral" onclick="setView('watchlist')">🍿 Open SofaList (${mCnt})</button>
+              <button class="btn btn-cobalt" onclick="openRoomHub('save')">🔖 Save SofaRoom Link</button>
               <button class="btn btn-mint" onclick="openRegionModal()">⚙️ Add Another Service</button>
             </div>
           `;
@@ -1999,7 +2107,7 @@
 
       const renderCardInner = (it, isTop) => {
         const th = GENRE_THEME[it.genre] || GENRE_THEME["Drama"];
-        const imgUrl = it.poster || "";
+        const imgUrl = safePosterUrl(it.poster);
         const typeLabel = it.type === "movie" ? "🎬 Movie" : "📺 Series";
         const rev = formatReviewBadge(it);
         const provs = (it.providers || []).slice(0, 3);
@@ -2161,7 +2269,7 @@
         if (!wasMatch && isMatch(item.id)) {
           pulseMatchesNav(); markAllMatchesSeen(); showMatchModal(item);
         } else if (!wasRewatch && nowRewatch) {
-          showToast(`🔁 Added to Rewatch Ideas — ${nowRewatch.watchedBy} already saw this!`);
+          showToast(`🔁 Added to SofaRewatch — ${nowRewatch.watchedBy} already saw this!`);
         } else if (dir === "down") {
           showToast(`✅ Marked "${item.title}" as Seen`);
         }
@@ -2206,12 +2314,12 @@
         `<button class="chip ${isAllLangs ? "active" : ""}" onclick="toggleFilterLang('all')">🌍 All Languages</button>` +
         LANG_OPTIONS.map(l => {
           const on = !isAllLangs && f.langs.includes(l.code);
-          return `<button class="chip ${on ? "active" : ""}" onclick="toggleFilterLang('${l.code}')">${on ? "✓ " : "+ "}${l.label}</button>`;
+          return `<button class="chip ${on ? "active" : ""}" onclick="toggleFilterLang('${esc(l.code)}')">${on ? "✓ " : "+ "}${esc(l.label)}</button>`;
         }).join("");
 
       document.getElementById("flt-exclude-row").innerHTML = EXCLUDE_GENRES.map(g => {
         const ex = (f.excludeGenres || []).includes(g.slug);
-        return `<button class="chip ${ex ? "excluded" : ""}" onclick="toggleExcludeGenre('${g.slug}')">${ex ? "✕ " : ""}${g.label}</button>`;
+        return `<button class="chip ${ex ? "excluded" : ""}" onclick="toggleExcludeGenre('${esc(g.slug)}')">${ex ? "✕ " : ""}${esc(g.label)}</button>`;
       }).join("");
 
       const activeProvs = state.config.providers || [];
@@ -2318,7 +2426,7 @@
         topBadge = `<div class="match-pill ${tm.cls}">${tm.label}</div>`;
         cardCls = tm.cardCls;
       } else if (opts.showRewatch && rw) {
-        topBadge = `<div class="match-pill mp-rewatch">🔁 Consider a Rewatch</div>`;
+        topBadge = `<div class="match-pill mp-rewatch">🔁 SofaRewatch</div>`;
         cardCls = "tier-rewatch";
         extraNote = `<div class="rewatch-note"><strong>${esc(rw.watchedBy)}</strong> already watched this — ask them what they thought and consider a rewatch!</div>`;
       }
@@ -2407,7 +2515,7 @@
           <button class="chip ${state.browseFilter === "unvoted" ? "active" : ""}" onclick="setBrowseFilter('unvoted')">🔥 Unswiped (${fmtNum(ds.unswipedInLoaded)})</button>
           <button class="chip ${state.browseFilter === "swiped" ? "active" : ""}" onclick="setBrowseFilter('swiped')">✅ Swiped (${fmtNum(ds.swipedInLoaded)})</button>
           <button class="chip ${state.browseFilter === "mine" ? "active" : ""}" onclick="setBrowseFilter('mine')">My Picks (${countLiked(state.mySlot)})</button>
-          <button class="chip ${state.browseFilter === "matches" ? "active" : ""}" onclick="setBrowseFilter('matches')">🍿 Our Matches (${countMatches()})</button>
+          <button class="chip ${state.browseFilter === "matches" ? "active" : ""}" onclick="setBrowseFilter('matches')">🍿 SofaList (${countMatches()})</button>
         </div>
       `;
 
@@ -2432,13 +2540,13 @@
           <div class="page-wrap">
             <div class="empty-card" style="margin-top:16px;">
               <div style="font-size:2.6rem; margin-bottom:8px;">🍿</div>
-              <h2 style="font-size:1.52rem; margin-bottom:8px;">No matches yet!</h2>
+              <h2 style="font-size:1.52rem; margin-bottom:8px;">Your SofaList is waiting!</h2>
               <p style="font-size:0.85rem; color:var(--ink-soft); font-weight:600; margin-bottom:16px; line-height:1.48;">
-                Swipe right or up on titles you want to watch. Once your partner does the same, your matches will appear here ranked from <strong>Your Next Watch</strong> down.
+                No more spending an hour trying to agree on what to watch. Swipe privately on titles you fancy — the moment your partner agrees, your <strong>SofaMatches</strong> land right here ranked from <strong>Your Next Watch</strong> down.
               </p>
               <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
                 <button class="btn btn-coral" onclick="setView('swipe')">🔥 Start Swiping</button>
-                <button class="btn btn-wa" onclick="openRoomHub('invite')">💬 Invite Partner</button>
+                <button class="btn btn-wa" onclick="openRoomHub('invite')">💬 Share SofaRoom</button>
               </div>
             </div>
             ${footerMarkup()}
@@ -2454,21 +2562,21 @@
       let html = `
         <div class="wl-top-card">
           <div>
-            <div class="badge-ink" style="margin-bottom:5px;">🍿 Shared Watchlist</div>
-            <h2 style="font-size:1.48rem;">${matches.length} Mutual Match${matches.length === 1 ? "" : "es"}${rewatches.length ? ` · ${rewatches.length} Rewatch Idea${rewatches.length === 1 ? "" : "s"}` : ""}</h2>
-            <p style="font-size:0.81rem; color:var(--ink-soft); font-weight:700; margin-top:3px;">Save your room link so you can return anytime to swipe the latest drops.</p>
+            <div class="badge-ink" style="margin-bottom:5px;">🍿 Our SofaList</div>
+            <h2 style="font-size:1.48rem;">${matches.length} SofaMatch${matches.length === 1 ? "" : "es"}${rewatches.length ? ` · ${rewatches.length} SofaRewatch${rewatches.length === 1 ? "" : "es"}` : ""}</h2>
+            <p style="font-size:0.81rem; color:var(--ink-soft); font-weight:700; margin-top:3px;">Zero scrolling debates. Save your SofaRoom link to keep matching as new shows drop.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${matches.length ? `<button class="btn btn-coral" onclick="openShareStudio()">📤 Share Results &amp; Create Image</button>` : ""}
-            <button class="btn btn-marigold" onclick="openRoulette()">🎲 Pick One for Us</button>
+            ${matches.length ? `<button class="btn btn-coral" onclick="openShareStudio()">📤 Share SofaList &amp; Image</button>` : ""}
+            <button class="btn btn-marigold" onclick="openRoulette()">🎲 SofaSpin</button>
           </div>
         </div>
       `;
 
-      if (tier3.length) html += `<div class="sec-head"><span class="sec-pill" style="background:var(--coral); color:#fff;">🍿 Your Next Watch</span><h2>Both Said Must Watch (${tier3.length})</h2></div><div class="grid">${tier3.map(i => renderGridCard(i)).join("")}</div>`;
-      if (tier2.length) html += `<div class="sec-head"><span class="sec-pill" style="background:var(--mint);">⭐ On the List</span><h2>Strong Matches (${tier2.length})</h2></div><div class="grid">${tier2.map(i => renderGridCard(i)).join("")}</div>`;
-      if (tier1.length) html += `<div class="sec-head"><span class="sec-pill" style="background:var(--marigold-soft);">👀 Worth a Look</span><h2>Both Said Maybe (${tier1.length})</h2></div><div class="grid">${tier1.map(i => renderGridCard(i)).join("")}</div>`;
-      if (rewatches.length) html += `<div class="sec-head"><span class="sec-pill" style="background:var(--sky-soft);">🔁 Consider a Rewatch</span><h2>One of You Already Saw These (${rewatches.length})</h2></div><div class="grid">${rewatches.map(x => renderGridCard(x.item, { showRewatch: true })).join("")}</div>`;
+      if (tier3.length) html += `<div class="sec-head"><span class="sec-pill" style="background:var(--coral); color:#fff;">🍿 Your Next Watch</span><h2>Top SofaMatches — Both Said Must Watch (${tier3.length})</h2></div><div class="grid">${tier3.map(i => renderGridCard(i)).join("")}</div>`;
+      if (tier2.length) html += `<div class="sec-head"><span class="sec-pill" style="background:var(--mint);">⭐ On the SofaList</span><h2>Strong SofaMatches (${tier2.length})</h2></div><div class="grid">${tier2.map(i => renderGridCard(i)).join("")}</div>`;
+      if (tier1.length) html += `<div class="sec-head"><span class="sec-pill" style="background:var(--marigold-soft);">👀 Maybe Pile</span><h2>Both Said Maybe (${tier1.length})</h2></div><div class="grid">${tier1.map(i => renderGridCard(i)).join("")}</div>`;
+      if (rewatches.length) html += `<div class="sec-head"><span class="sec-pill" style="background:var(--sky-soft);">🔁 SofaRewatch</span><h2>One of You Already Saw These (${rewatches.length})</h2></div><div class="grid">${rewatches.map(x => renderGridCard(x.item, { showRewatch: true })).join("")}</div>`;
 
       area.innerHTML = `<div class="page-wrap">${html}${footerMarkup()}</div>`;
     }
@@ -2487,7 +2595,7 @@
       }
 
       let html = "";
-      if (rewatches.length) html += `<div class="sec-head"><span class="sec-pill" style="background:var(--sky-soft);">🔁 Consider a Rewatch</span><h2>Worth Discussing (${rewatches.length})</h2></div><div class="grid">${rewatches.map(x => renderGridCard(x.item, { showRewatch: true })).join("")}</div>`;
+      if (rewatches.length) html += `<div class="sec-head"><span class="sec-pill" style="background:var(--sky-soft);">🔁 SofaRewatch</span><h2>Worth Discussing (${rewatches.length})</h2></div><div class="grid">${rewatches.map(x => renderGridCard(x.item, { showRewatch: true })).join("")}</div>`;
       if (onlyMySeen.length) html += `<div class="sec-head"><span class="sec-pill" style="background:var(--surface);">✅ You've Seen</span><h2>Marked Watched by You (${onlyMySeen.length})</h2></div><div class="grid">${onlyMySeen.map(i => renderGridCard(i)).join("")}</div>`;
       if (bothSeen.length) html += `<div class="sec-head"><span class="sec-pill" style="background:#E2E8F0;">Archive</span><h2>Both Already Watched (${bothSeen.length})</h2></div><div class="grid">${bothSeen.map(i => renderGridCard(i)).join("")}</div>`;
       if (!html) html = `<div class="empty-card"><p style="font-weight:700; color:var(--ink-soft);">Titles your partner marked as seen stay private until you swipe on them.</p></div>`;
@@ -2496,7 +2604,7 @@
     }
 
     function footerMarkup() {
-      return `<footer class="attribution"><strong>SofaMatch</strong> · Zero accounts, zero personal data.<br/>Catalogue, artwork &amp; ratings powered by <strong>TMDB</strong> (this product uses the TMDB API but is not endorsed or certified by TMDB). Regional streaming availability via <strong>JustWatch</strong>.</footer>`;
+      return `<footer class="attribution"><strong>SofaMatch</strong> — End the nightly "what should we watch?" debate. No accounts, no emails, no tracking cookies. <button type="button" class="link-btn" onclick="openPrivacyModal()">Privacy &amp; Data</button><br/>Catalogue, artwork &amp; ratings powered by <strong>TMDB</strong> (this product uses the TMDB API but is not endorsed or certified by TMDB). Regional streaming availability via <strong>JustWatch</strong>.</footer>`;
     }
 
     // WALKTHROUGH
@@ -2623,7 +2731,7 @@
     // LOBBY, PROFILES & ROOM HUB
     function renderIconGrid(containerId, current, cbName) {
       document.getElementById(containerId).innerHTML = ICONS.map(ic =>
-        `<button type="button" class="icon-opt ${ic === current ? "picked" : ""}" onclick="${cbName}('${ic}')">${ic}</button>`
+        `<button type="button" class="icon-opt ${ic === current ? "picked" : ""}" onclick="${esc(cbName)}('${esc(ic)}')">${ic}</button>`
       ).join("");
     }
     function pickLobbyIcon(ic) { pickedLobbyIcon = ic; renderIconGrid("lobby-icon-grid", ic, "pickLobbyIcon"); }
@@ -2656,7 +2764,7 @@
       document.getElementById("lobby-region-wrap").style.display = tab === "create" ? "block" : "none";
       document.getElementById("lobby-existing-wrap").style.display = "none";
       document.getElementById("lobby-notice").style.display = "none";
-      document.getElementById("lobby-submit-btn").textContent = tab === "create" ? "Create Room & Start Swiping" : "Join Room & Start Matching";
+      document.getElementById("lobby-submit-btn").textContent = tab === "create" ? "Claim SofaRoom & Start Swiping" : "Join SofaRoom & Start Matching";
     }
 
     async function lookupRoomForJoin() {
@@ -2789,10 +2897,10 @@
         <strong>Catalogue:</strong> ${esc(catalogSource)}
       `;
       const roomLink = `${getAppBaseUrl()}?room=${state.roomCode}`;
-      const mailSubject = `Our SofaMatch Room (${state.roomCode})`;
+      const mailSubject = `Our SofaMatch SofaRoom (${state.roomCode})`;
       const mailBody = [
-        `Here is our private SofaMatch room link so we can come back anytime to view matches, swipe the latest releases, or add new streaming services:`,
-        "", roomLink, "", `Room Code: ${state.roomCode}`, "", `(No login needed — just tap the link and pick your name.)`
+        `Here is our private SofaRoom link so we can come back anytime to check our SofaList, swipe newly released shows and movies, or add new streaming services:`,
+        "", roomLink, "", `SofaRoom Code: ${state.roomCode}`, "", `(No login needed — just tap the link and pick your name.)`
       ].join("\n");
       document.getElementById("mailto-self-btn").href = `mailto:?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
       switchRoomTab(tab);
@@ -2800,22 +2908,93 @@
     }
 
     function switchRoomTab(tab) {
-      ["invite", "save", "backup"].forEach(t => {
-        document.getElementById("rtab-" + t).classList.toggle("active", t === tab);
-        document.getElementById("rpanel-" + t).style.display = t === tab ? "block" : "none";
+      ["invite", "save", "privacy", "backup"].forEach(t => {
+        const b = document.getElementById("rtab-" + t);
+        const p = document.getElementById("rpanel-" + t);
+        if (b) b.classList.toggle("active", t === tab);
+        if (p) p.style.display = t === tab ? "block" : "none";
       });
       if (tab === "invite") updateInvitePreview();
+    }
+
+    function openPrivacyModal() {
+      document.getElementById("privacy-overlay").classList.add("open");
+    }
+
+    function clearBrowserLocalData() {
+      try {
+        localStorage.removeItem(LOCAL_KEY);
+        if (state.roomCode) {
+          localStorage.removeItem(SEEN_MATCH_PREFIX + state.roomCode);
+          localStorage.removeItem(SAVE_REMIND_PREFIX + state.roomCode);
+        }
+      } catch (e) {}
+    }
+
+    async function clearMyDataAndLeave() {
+      if (!confirm("Erase your display name and all of your swipes from this SofaRoom and clear this browser? Your partner's picks stay untouched.")) return;
+      const code = state.roomCode;
+      const slot = state.mySlot;
+      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+      if (db && code) {
+        try {
+          const payload = { updatedAt: new Date().toISOString() };
+          payload[slot] = { name: "", icon: slot === "p1" ? "🦊" : "🐙", votes: {} };
+          await db.collection("watchlist_rooms").doc(code).set(payload, { mergeFields: [slot, "updatedAt"] });
+        } catch (e) {}
+      }
+      clearBrowserLocalData();
+      state.roomCode = "";
+      state.p1 = { name: "Player 1", icon: "🦊", votes: {} };
+      state.p2 = { name: "", icon: "🐙", votes: {} };
+      state.savedTitles = {};
+      try { window.history.replaceState({}, "", getAppBaseUrl()); } catch (e) {}
+      closeModal("room-overlay");
+      renderMain();
+      openLobby("create");
+      showToast("🧹 Your swipes and local data have been erased.");
+    }
+
+    async function deleteEntireSofaRoom() {
+      if (!state.roomCode) return;
+      if (!confirm(`Permanently delete SofaRoom ${state.roomCode} for BOTH people? This wipes all swipes and SofaMatches immediately and cannot be undone.`)) return;
+      const typed = prompt(`Type ${state.roomCode} to confirm permanent deletion:`);
+      if (!typed || typed.trim().toUpperCase() !== state.roomCode) {
+        showToast("Deletion cancelled — code didn't match.");
+        return;
+      }
+      const code = state.roomCode;
+      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+      if (db && code) {
+        try {
+          await db.collection("watchlist_rooms").doc(code).delete();
+        } catch (err) {
+          showToast("Could not delete from cloud — check Firestore rules.");
+          return;
+        }
+      }
+      clearBrowserLocalData();
+      state.roomCode = "";
+      state.p1 = { name: "Player 1", icon: "🦊", votes: {} };
+      state.p2 = { name: "", icon: "🐙", votes: {} };
+      state.savedTitles = {};
+      try { window.history.replaceState({}, "", getAppBaseUrl()); } catch (e) {}
+      closeModal("room-overlay");
+      renderMain();
+      openLobby("create");
+      showToast(`🗑️ SofaRoom ${code} permanently deleted.`);
     }
 
     function updateInvitePreview() {
       const link = `${getAppBaseUrl()}?room=${state.roomCode}`;
       const me = myProfile();
       const lines = [
-        `Hey! ${me.name} invited you to SofaMatch to pick what we should watch next.`,
-        "", `Join our live room:`, link, "", `Room Code: ${state.roomCode}`, "",
-        "How it works (your votes stay private until we match):",
+        `Sick of spending an hour scrolling trying to agree on what to watch?`,
+        `${me.name} set up a private SofaRoom for us on SofaMatch — swipe on your own time and it builds our shared SofaList the second we both say yes.`,
+        "", `Join our SofaRoom:`, link, "", `SofaRoom Code: ${state.roomCode}`, "",
+        "Quick guide (no account needed, swipes stay secret until we SofaMatch):",
         "- Swipe Right: Must Watch", "- Swipe Up: Maybe",
-        "- Swipe Down: Already Watched", "- Swipe Left: Pass"
+        "- Swipe Down: Already Seen", "- Swipe Left: Pass"
       ];
       if (cloudStatus !== "live") lines.push("", `Offline Backup Code: ${encodeBackup()}`);
       const msg = lines.join("\n");
@@ -2823,7 +3002,7 @@
       document.getElementById("wa-invite-btn").href = "https://wa.me/?text=" + encodeURIComponent(msg);
     }
 
-    function copyRoomLink() { copyRawText(`${getAppBaseUrl()}?room=${state.roomCode}`, "Direct room link copied!"); }
+    function copyRoomLink() { copyRawText(`${getAppBaseUrl()}?room=${state.roomCode}`, "Direct SofaRoom link copied!"); }
 
     function applyBackupObj(d) {
       if (d.r) state.roomCode = d.r;
@@ -2906,6 +3085,7 @@
     }
     function getSpotlightHeadline(item) {
       const noun = item && item.type === "movie" ? "movie" : "show";
+      if (shareState.headlineKey === "debate") return "No more 45-minute scrolling debates.";
       if (shareState.headlineKey === "settled") return "Sofa debate: officially settled.";
       if (shareState.headlineKey === "tonight") return "Tonight's SofaMatch winner";
       return `We finally decided on our next ${noun} to watch`;
@@ -2920,14 +3100,26 @@
         const rev = formatReviewBadge(top);
         const app = (top.providers || [])[0] ? ` on ${providerLabel(top.providers[0])}` : "";
         const noun = top.type === "movie" ? "movie" : "show";
-        msg = [`We finally decided on our next ${noun} to watch: ${top.title}${app} (${rev.text}).`, "", `Ended the endless scrolling with SofaMatch. Try it for your next movie night:`, siteUrl].join("\n");
+        msg = [
+          `We finally decided on our next ${noun} to watch: ${top.title}${app} (${rev.text}).`,
+          "",
+          `Done wasting 45 minutes scrolling apps trying to agree? Swipe privately and build your own free SofaList on SofaMatch (no logins needed):`,
+          siteUrl
+        ].join("\n");
       } else {
         const lines = matches.slice(0, 8).map(m => {
           const rev = formatReviewBadge(m);
           const app = (m.providers || [])[0] ? ` (${providerLabel(m.providers[0])})` : "";
           return `- ${m.title}${app} - ${rev.text}`;
         });
-        msg = [`Our SofaMatch Watchlist (${matches.length} matched picks):`, "", ...lines, "", `Build your own shared watchlist at ${siteUrl}`].join("\n");
+        msg = [
+          `Our SofaList (${matches.length} SofaMatches ready to watch):`,
+          "",
+          ...lines,
+          "",
+          `Tired of spending an hour trying to agree on a show? Claim your own free SofaRoom (no accounts needed):`,
+          siteUrl
+        ].join("\n");
       }
       document.getElementById("share-caption-box").value = msg;
       document.getElementById("soc-wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
@@ -2965,12 +3157,12 @@
         const footH = dims.H >= 1600 ? 110 : 84, fy = dims.H - footH;
         g.fillStyle = T.dark ? "rgba(18,19,31,0.94)" : "rgba(255,251,240,0.96)"; g.fillRect(0, fy, dims.W, footH);
         g.strokeStyle = T.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(0, fy); g.lineTo(dims.W, fy); g.stroke();
-        g.fillStyle = T.ink; g.font = `800 ${dims.W >= 1500 ? 28 : 25}px 'Plus Jakarta Sans', sans-serif`;
-        g.fillText(`Match your own watchlist at ${getDisplayDomain()}`, 56, fy + footH * 0.62);
+        g.fillStyle = T.ink; g.font = `800 ${dims.W >= 1500 ? 27 : 24}px system-ui, -apple-system, sans-serif`;
+        g.fillText(`End the scrolling debate · Build your SofaList at ${getDisplayDomain()}`, 56, fy + footH * 0.62);
       };
 
       if (shareState.mode === "spotlight" && top) {
-        const posterImg = await loadCanvasImage(top.poster || "", true);
+        const posterImg = await loadCanvasImage(safePosterUrl(top.poster), true);
         const isWide = shareState.ratio === "16:9";
         g.fillStyle = T.bg; g.fillRect(0, 0, dims.W, dims.H);
 
@@ -2985,7 +3177,7 @@
           const baseY = dims.H - (dims.H >= 1600 ? 520 : 410);
           g.save(); roundRectPath(g, 56, baseY-64, 340, 48, 24); g.fillStyle = T.accent; g.fill();
           g.lineWidth = 3; g.strokeStyle = "#181826"; g.stroke();
-          g.fillStyle = "#181826"; g.font = "900 22px 'Plus Jakarta Sans', sans-serif"; g.fillText("OUR TOP SOFAMATCH", 82, baseY-32); g.restore();
+          g.fillStyle = "#181826"; g.font = "900 22px system-ui, -apple-system, sans-serif"; g.fillText("OUR TOP SOFAMATCH", 82, baseY-32); g.restore();
 
           g.fillStyle = "#FFFFFF"; g.font = `900 ${dims.H >= 1600 ? 54 : 46}px Georgia, serif`;
           const headLines = wrapCanvasText(g, getSpotlightHeadline(top), dims.W-112, 2);
@@ -2999,7 +3191,7 @@
           const pillY = titleY + tLines.length * 64 + 14;
           let curX = 56;
           const drawMetaPill = (txt, bg, fg) => {
-            g.font = "800 25px 'Plus Jakarta Sans', sans-serif";
+            g.font = "800 25px system-ui, -apple-system, sans-serif";
             const tw = g.measureText(txt).width + 36;
             roundRectPath(g, curX, pillY, tw, 52, 16); g.fillStyle = bg; g.fill();
             g.lineWidth = 3; g.strokeStyle = "#181826"; g.stroke();
@@ -3007,7 +3199,7 @@
           };
           if ((top.providers || [])[0]) drawMetaPill(`Watch on ${providerLabel(top.providers[0])}`, "#FFFFFF", "#181826");
           drawMetaPill(formatReviewBadge(top).text, "#4ADE80", "#181826");
-          if (shareState.showNames) { g.fillStyle = "#E2E8F0"; g.font = "700 23px 'Plus Jakarta Sans', sans-serif"; g.fillText(`Matched by ${state.p1.name} & ${state.p2.name || "Partner"}`, 56, pillY+90); }
+          if (shareState.showNames) { g.fillStyle = "#E2E8F0"; g.font = "700 23px system-ui, -apple-system, sans-serif"; g.fillText(`Matched by ${state.p1.name} & ${state.p2.name || "Partner"}`, 56, pillY+90); }
           drawFooter();
         } else {
           const leftW = isWide ? 560 : dims.W-112, leftH = isWide ? dims.H-180 : 620, px = 56, py = isWide ? 52 : 160;
@@ -3021,7 +3213,7 @@
           const tx = isWide ? px+leftW+56 : 56, tw = isWide ? dims.W-tx-56 : dims.W-112;
           let cy = isWide ? 60 : py+leftH+54;
           if (isWide) { drawApprovedLogo(tx, cy, 68); cy += 126; }
-          g.fillStyle = T.soft; g.font = "800 24px 'Plus Jakarta Sans', sans-serif"; g.fillText("OUR TOP SOFAMATCH", tx, cy); cy += 48;
+          g.fillStyle = T.soft; g.font = "800 24px system-ui, -apple-system, sans-serif"; g.fillText("OUR TOP SOFAMATCH", tx, cy); cy += 48;
           g.fillStyle = T.ink; g.font = `900 ${isWide ? 44 : 42}px Georgia, serif`;
           wrapCanvasText(g, getSpotlightHeadline(top), tw, 2).forEach(ln => { g.fillText(ln, tx, cy); cy += 52; });
           cy += 18;
@@ -3030,13 +3222,13 @@
           cy += 12;
           let curX = tx;
           const drawPill = (txt, bg, fg) => {
-            g.font = "800 24px 'Plus Jakarta Sans', sans-serif"; const pw = g.measureText(txt).width + 34;
+            g.font = "800 24px system-ui, -apple-system, sans-serif"; const pw = g.measureText(txt).width + 34;
             roundRectPath(g, curX, cy, pw, 50, 14); g.fillStyle = bg; g.fill(); g.lineWidth = 3; g.strokeStyle = T.ink; g.stroke();
             g.fillStyle = fg; g.fillText(txt, curX+17, cy+33); curX += pw + 16;
           };
           if ((top.providers || [])[0]) drawPill(providerLabel(top.providers[0]), T.badgeBg, T.ink);
           drawPill(formatReviewBadge(top).text, "#4ADE80", "#181826");
-          if (shareState.showNames) { g.fillStyle = T.soft; g.font = "700 22px 'Plus Jakarta Sans', sans-serif"; g.fillText(`Matched by ${state.p1.name} & ${state.p2.name || "Partner"}`, tx, cy+88); }
+          if (shareState.showNames) { g.fillStyle = T.soft; g.font = "700 22px system-ui, -apple-system, sans-serif"; g.fillText(`Matched by ${state.p1.name} & ${state.p2.name || "Partner"}`, tx, cy+88); }
           drawFooter();
         }
       } else {
@@ -3044,8 +3236,8 @@
         const logoW = drawApprovedLogo(56, 48, 72);
         const isWide = shareState.ratio === "16:9";
         const headX = isWide ? 56 + logoW + 34 : 56, headY = isWide ? 84 : 185;
-        g.fillStyle = T.ink; g.font = "900 44px Georgia, serif"; g.fillText("Our Watchlist Lineup", headX, headY);
-        g.fillStyle = T.soft; g.font = "700 23px 'Plus Jakarta Sans', sans-serif";
+        g.fillStyle = T.ink; g.font = "900 44px Georgia, serif"; g.fillText("Our SofaList", headX, headY);
+        g.fillStyle = T.soft; g.font = "700 23px system-ui, -apple-system, sans-serif";
         const rName = regionName(state.config.country);
         g.fillText(shareState.showNames ? `${state.p1.name} & ${state.p2.name || "Partner"}  ·  ${rName}  ·  ${matches.length} Matches` : `${rName} Streaming Picks  ·  ${matches.length} Mutual Matches`, headX, headY+36);
 
@@ -3059,14 +3251,14 @@
           g.lineWidth = 3.5; g.strokeStyle = T.ink; g.stroke();
           if (tier === 3) { roundRectPath(g, 56, y, 14, rowH, 8); g.fillStyle = T.accent2; g.fill(); }
 
-          g.fillStyle = T.ink; g.font = `900 ${isWide ? 28 : 30}px 'Plus Jakarta Sans', sans-serif`;
+          g.fillStyle = T.ink; g.font = `900 ${isWide ? 28 : 30}px system-ui, -apple-system, sans-serif`;
           let titleTxt = it.title;
           while (g.measureText(titleTxt).width > dims.W - 480 && titleTxt.length > 8) titleTxt = titleTxt.slice(0, -2) + "…";
           g.fillText(titleTxt, 88, y + (isWide ? 42 : 48));
-          g.fillStyle = T.soft; g.font = "700 20px 'Plus Jakarta Sans', sans-serif";
-          g.fillText(`${tier === 3 ? "Your Next Watch" : tier === 2 ? "On the List" : "Worth a Look"}  ·  ${it.genre}`, 88, y + (isWide ? 74 : 84));
+          g.fillStyle = T.soft; g.font = "700 20px system-ui, -apple-system, sans-serif";
+          g.fillText(`${tier === 3 ? "Your Next Watch" : tier === 2 ? "On the SofaList" : "Maybe Pile"}  ·  ${it.genre}`, 88, y + (isWide ? 74 : 84));
 
-          let rx = dims.W - 76; g.font = "800 20px 'Plus Jakarta Sans', sans-serif";
+          let rx = dims.W - 76; g.font = "800 20px system-ui, -apple-system, sans-serif";
           const rW = g.measureText(rev.text).width + 26; rx -= rW;
           roundRectPath(g, rx, y+(rowH-42)/2, rW, 42, 12); g.fillStyle = "#4ADE80"; g.fill(); g.lineWidth = 2.5; g.strokeStyle = "#181826"; g.stroke();
           g.fillStyle = "#181826"; g.fillText(rev.text, rx+13, y+(rowH-42)/2+28);
@@ -3117,7 +3309,7 @@
       const tm = matchTierMeta(getMatchTier(item.id));
       document.getElementById("match-tier-badge").textContent = tm.label;
       document.getElementById("match-title").textContent = item.title;
-      document.getElementById("match-sub").textContent = `${tm.desc} — added to your shared matches!`;
+      document.getElementById("match-sub").textContent = `${tm.desc} Added to your shared SofaList!`;
       document.getElementById("match-poster-slot").innerHTML = gridPosterMarkup(item);
       document.getElementById("match-trailer-btn").href = trailerUrl(item);
       document.getElementById("match-overlay").classList.add("open");
@@ -3130,7 +3322,7 @@
       if (roulTimer) clearTimeout(roulTimer);
       const matches = getAllMatchedItems(), pool = matches.length ? matches : getActiveItems();
       if (!pool.length) { closeModal("roulette-overlay"); showToast("Load some titles first!"); return; }
-      document.getElementById("roul-note").textContent = matches.length ? `Spinning from your ${matches.length} Mutual Matches!` : `Spinning from ${pool.length} titles in your deck!`;
+      document.getElementById("roul-note").textContent = matches.length ? `SofaSpin is choosing from your ${matches.length} SofaMatches!` : `No SofaMatches yet — spinning from ${pool.length} titles in your deck!`;
       document.getElementById("roul-trailer").style.display = "none";
       let step = 0;
       const tick = () => {
