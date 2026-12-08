@@ -179,7 +179,14 @@
     }
     .filter-pill.has-filters { background: var(--mint-soft); }
     .filter-pill.recent-on { background: var(--coral); color: #fff; }
-    .deck-count-tag { font-size: 0.74rem; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+    .deck-count-tag { font-size: 0.72rem; font-weight: 800; color: var(--ink); white-space: nowrap; background: var(--surface); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 10px; box-shadow: 2px 2px 0 var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+    .deck-count-tag .dct-muted { color: var(--ink-soft); font-weight: 700; }
+    .deck-stats-bar { background: var(--surface); border: var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); padding: 12px 15px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .ds-metrics { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ds-pill { font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; border: 2px solid var(--ink); background: var(--bg); }
+    .ds-swiped { background: var(--mint-soft); }
+    .ds-unswiped { background: var(--marigold-soft); }
+    .ds-break { font-size: 0.74rem; font-weight: 700; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 10px; }
 
     .deck-arena {
       flex: 1; min-height: 0; width: 100%;
@@ -1090,6 +1097,9 @@
     let liveHasMore = false;
     let liveLoading = false;
     let liveQueryKey = "";
+    let liveTotalResults = 0;
+    let liveMinVotes = 150;
+    let isCardDragging = false;
 
     let historyStack = [];
     let lobbyMode = "create";
@@ -1186,6 +1196,70 @@
       return { text: "New Release", num: null };
     }
     function scoreClass(s) { return s === null || s === undefined ? "sc-tbd" : s >= 82 ? "sc-high" : s >= 74 ? "sc-good" : s >= 65 ? "sc-mid" : "sc-low"; }
+
+    function ratingValue(it) {
+      if (!it) return 0;
+      if (it.rtScore) return Number(it.rtScore);
+      if (it.exactScore) return Number(it.exactScore) * 10;
+      return Number(it.score || 0);
+    }
+
+    function compareByRating(a, b) {
+      return ratingValue(b) - ratingValue(a)
+          || (b.voteCount || 0) - (a.voteCount || 0)
+          || (b.popularity || 0) - (a.popularity || 0);
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function fmtBadgeNum(n) {
+      const v = Number(n || 0);
+      if (v >= 1000) return (v / 1000).toFixed(v >= 10000 ? 0 : 1) + "k";
+      return String(v);
+    }
+
+    function getVoteBreakdown(slot) {
+      const votes = (state[slot] && state[slot].votes) || {};
+      const out = { must: 0, maybe: 0, seen: 0, pass: 0, total: 0 };
+      for (const v of Object.values(votes)) {
+        const n = Number(v || 0);
+        if (n === 2) { out.must++; out.total++; }
+        else if (n === 1) { out.maybe++; out.total++; }
+        else if (n === 3) { out.seen++; out.total++; }
+        else if (n === -1) { out.pass++; out.total++; }
+      }
+      return out;
+    }
+
+    function getDeckStats() {
+      const active = getActiveItems();
+      let swipedInLoaded = 0;
+      let unswipedInLoaded = 0;
+      for (const it of active) {
+        if (getVote(state.mySlot, it.id) !== 0) swipedInLoaded++;
+        else unswipedInLoaded++;
+      }
+      const catalogTotal = isLiveApiEnabled()
+        ? Math.max(liveTotalResults || 0, active.length)
+        : active.length;
+      const isEstimate = isLiveApiEnabled() && liveHasMore && catalogTotal > active.length;
+      const unswipedCount = isEstimate
+        ? Math.max(unswipedInLoaded, catalogTotal - swipedInLoaded)
+        : unswipedInLoaded;
+      const myBreakdown = getVoteBreakdown(state.mySlot);
+      return {
+        loadedCount: active.length,
+        catalogTotal,
+        swipedInLoaded,
+        unswipedInLoaded,
+        unswipedCount,
+        isEstimate,
+        myTotalSwiped: myBreakdown.total,
+        breakdown: myBreakdown
+      };
+    }
 
     function trailerUrl(item) {
       const det = detailsCache[item.id];
@@ -1297,8 +1371,9 @@
             if (res.ok) {
               const json = await res.json();
               if (json && Array.isArray(json.items) && json.items.length) {
-                allRegionItems = json.items;
-                catalogSource = `${countryFlag(cc)} ${regionName(cc)} (Static GitHub Backup · ${json.items.length} titles)`;
+                allRegionItems = [...json.items].sort(compareByRating);
+                liveTotalResults = allRegionItems.length;
+                catalogSource = `${countryFlag(cc)} ${regionName(cc)} (Static GitHub Backup · ${fmtNum(json.items.length)} titles)`;
                 catalogUpdatedAt = json.updatedAt ? new Date(json.updatedAt).toLocaleDateString() : "";
                 liveHasMore = false;
                 renderMain();
@@ -1306,7 +1381,8 @@
               }
             }
           } catch (e) {}
-          allRegionItems = [...FALLBACK_ITEMS];
+          allRegionItems = [...FALLBACK_ITEMS].sort(compareByRating);
+          liveTotalResults = allRegionItems.length;
           catalogSource = "Starter Catalog (connect Cloudflare Worker for infinite global library)";
           liveHasMore = false;
           renderMain();
@@ -1320,6 +1396,7 @@
         liveQueryKey = key;
         livePage = 1;
         allRegionItems = [];
+        liveTotalResults = 0;
         liveHasMore = true;
       }
       if (!liveHasMore) return;
@@ -1348,10 +1425,19 @@
 
         const existingIds = new Set(allRegionItems.map(i => String(i.id)));
         const fresh = (data.items || []).filter(i => !existingIds.has(String(i.id)));
-        allRegionItems = [...allRegionItems, ...fresh];
+        allRegionItems = [...allRegionItems, ...fresh].sort(compareByRating);
+        if (typeof data.totalResults === "number" && data.totalResults > 0) {
+          liveTotalResults = data.totalResults;
+        } else if (typeof data.totalPages === "number" && data.totalPages > 1) {
+          liveTotalResults = Math.max(liveTotalResults, allRegionItems.length);
+        } else {
+          liveTotalResults = allRegionItems.length;
+        }
+        if (typeof data.minVotes === "number") liveMinVotes = data.minVotes;
         liveHasMore = Boolean(data.hasMore);
         livePage += 1;
-        catalogSource = `${countryFlag(cc)} ${regionName(cc)} (Live TMDB · ${allRegionItems.length}${liveHasMore ? "+" : ""} titles)`;
+        const totalLabel = fmtNum(Math.max(liveTotalResults, allRegionItems.length));
+        catalogSource = `${countryFlag(cc)} ${regionName(cc)} (Live TMDB · ${totalLabel} matching · ${fmtNum(allRegionItems.length)} loaded · rated high→low)`;
         catalogUpdatedAt = "Live";
       } catch (err) {
         liveHasMore = false;
@@ -1360,9 +1446,9 @@
         }
       } finally {
         liveLoading = false;
-        renderMain();
-        // Auto-top-up if user already swiped most of page 1!
-        if (state.view === "swipe" && getSwipeQueue().length < 6 && liveHasMore && livePage <= 8) {
+        if (!isCardDragging) renderMain();
+        // Auto-top-up if user already swiped most of the loaded pages
+        if (state.view === "swipe" && getSwipeQueue().length < 8 && liveHasMore && livePage <= 12) {
           fetchCatalogPage(false);
         }
       }
@@ -1721,9 +1807,9 @@
       }
 
       const mCnt = countMatches();
-      const qLen = getSwipeQueue().length;
-      document.getElementById("cnt-left").textContent = liveHasMore ? `${qLen}+` : qLen;
-      document.getElementById("cnt-total").textContent = liveHasMore ? `${getActiveItems().length}+` : getActiveItems().length;
+      const ds = getDeckStats();
+      document.getElementById("cnt-left").textContent = fmtBadgeNum(ds.unswipedCount);
+      document.getElementById("cnt-total").textContent = fmtBadgeNum(ds.catalogTotal);
       document.getElementById("cnt-matches").textContent = mCnt;
       document.getElementById("cnt-watched").textContent = countWatched();
       const mb = document.getElementById("mob-cnt-matches");
@@ -1754,7 +1840,9 @@
     // SWIPE VIEW (4-SIDE OVERLAPPING HINTS + INFINITE LIVE DECK)
     // =====================================================================
     function getSwipeQueue() {
-      return getActiveItems().filter(it => getVote(state.mySlot, it.id) === 0);
+      return getActiveItems()
+        .filter(it => getVote(state.mySlot, it.id) === 0)
+        .sort(compareByRating);
     }
 
     function activeFilterBadges() {
@@ -1802,7 +1890,12 @@
             ${tags.filter(t => t !== "Last 30 Days").slice(0, 3).map(t => `<span class="filter-pill has-filters" onclick="openFilterModal()">${esc(t)}</span>`).join("")}
           </div>
           <div style="display:flex; align-items:center; gap:7px;">
-            <span class="deck-count-tag">${liveLoading ? "Loading..." : (liveHasMore ? `${queue.length}+ left` : `${queue.length} left`)}</span>
+            ${(() => {
+              const ds = getDeckStats();
+              if (liveLoading && !ds.loadedCount) return `<span class="deck-count-tag">⏳ Loading...</span>`;
+              const leftStr = `${ds.isEstimate ? "~" : ""}${fmtNum(ds.unswipedCount)}`;
+              return `<span class="deck-count-tag" title="Highest-rated first · ${fmtNum(ds.catalogTotal)} total matching titles in TMDB (${fmtNum(ds.loadedCount)} loaded)">✅ ${fmtNum(ds.swipedInLoaded)} swiped <span class="dct-muted">·</span> 🔥 ${leftStr} left</span>`;
+            })()}
             <button class="filter-pill" style="background:var(--marigold-soft);" onclick="openRoulette()" title="Random Pick">🎲</button>
           </div>
         </div>
@@ -1964,7 +2057,7 @@
 
       card.addEventListener("pointerdown", e => {
         if (e.target.closest("a, button")) return;
-        dragging = true; startX = e.clientX; startY = e.clientY;
+        dragging = true; isCardDragging = true; startX = e.clientX; startY = e.clientY;
         card.classList.add("dragging");
         card.setPointerCapture(e.pointerId);
       });
@@ -1987,7 +2080,7 @@
 
       card.addEventListener("pointerup", () => {
         if (!dragging) return;
-        dragging = false; card.classList.remove("dragging"); setLit(null);
+        dragging = false; isCardDragging = false; card.classList.remove("dragging"); setLit(null);
         const horiz = Math.abs(dx) > Math.abs(dy);
         if (horiz && dx > 80) commitSwipe(item, "right");
         else if (horiz && dx < -80) commitSwipe(item, "left");
@@ -2229,11 +2322,13 @@
       const active = getActiveItems();
       const q = (state.browseSearch || "").toLowerCase();
 
+      const ds = getDeckStats();
       let list = active.filter(it => {
         if (state.browseCat === "tv" && it.type !== "tv") return false;
         if (state.browseCat === "movie" && it.type !== "movie") return false;
         if (state.browseFilter === "mine" && !isLiked(state.mySlot, it.id)) return false;
         if (state.browseFilter === "matches" && !isMatch(it.id)) return false;
+        if (state.browseFilter === "swiped" && getVote(state.mySlot, it.id) === 0) return false;
         if (state.browseFilter === "unvoted" && getVote(state.mySlot, it.id) !== 0) return false;
         if (q && !(it.title.toLowerCase().includes(q) || (it.synopsis || "").toLowerCase().includes(q) || (it.genre || "").toLowerCase().includes(q))) return false;
         return true;
@@ -2242,13 +2337,28 @@
       list.sort((a, b) => {
         if (state.browseSort === "matches") { const d = getMatchTier(b.id) - getMatchTier(a.id); if (d !== 0) return d; }
         if (state.browseSort === "title") return a.title.localeCompare(b.title);
-        return (b.rtScore || b.score || 0) - (a.rtScore || a.score || 0);
+        return compareByRating(a, b);
       });
 
+      const leftLabel = `${ds.isEstimate ? "~" : ""}${fmtNum(ds.unswipedCount)}`;
       const toolbar = `
+        <div class="deck-stats-bar">
+          <div class="ds-metrics">
+            <span class="ds-pill ds-swiped">✅ Swiped (This Deck): ${fmtNum(ds.swipedInLoaded)}</span>
+            <span class="ds-pill ds-unswiped">🔥 Unswiped: ${leftLabel}</span>
+            <span class="ds-pill">📚 Matching Catalogue: ${fmtNum(ds.catalogTotal)} (${fmtNum(ds.loadedCount)} loaded)</span>
+          </div>
+          <div class="ds-break">
+            <span>All-Time Swipes (${fmtNum(ds.myTotalSwiped)}):</span>
+            <span>🔥 ${ds.breakdown.must} Must</span>
+            <span>👀 ${ds.breakdown.maybe} Maybe</span>
+            <span>✅ ${ds.breakdown.seen} Seen</span>
+            <span>✕ ${ds.breakdown.pass} Pass</span>
+          </div>
+        </div>
         <div class="browse-toolbar">
           <div class="chip-row" style="margin:0;">
-            <button class="chip ${state.browseCat === "all" ? "active" : ""}" onclick="setBrowseCat('all')">All (${active.length}${liveHasMore ? "+" : ""})</button>
+            <button class="chip ${state.browseCat === "all" ? "active" : ""}" onclick="setBrowseCat('all')">All (${fmtNum(active.length)} loaded)</button>
             <button class="chip ${state.browseCat === "tv" ? "active" : ""}" onclick="setBrowseCat('tv')">📺 TV Series</button>
             <button class="chip ${state.browseCat === "movie" ? "active" : ""}" onclick="setBrowseCat('movie')">🎬 Movies</button>
             <button class="chip" onclick="openFilterModal()">🎛️ Deck Filters</button>
@@ -2256,17 +2366,18 @@
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <input class="input-box" type="search" placeholder="Search loaded titles..." value="${esc(state.browseSearch)}" oninput="state.browseSearch=this.value; renderBrowseView();" />
             <select class="select-box" onchange="state.browseSort=this.value; renderBrowseView();">
-              <option value="score" ${state.browseSort === "score" ? "selected" : ""}>Sort: Top Rated</option>
+              <option value="score" ${state.browseSort === "score" ? "selected" : ""}>Sort: Highest Rated</option>
               <option value="matches" ${state.browseSort === "matches" ? "selected" : ""}>Sort: Matches First</option>
               <option value="title" ${state.browseSort === "title" ? "selected" : ""}>Sort: A → Z</option>
             </select>
           </div>
         </div>
         <div class="chip-row">
-          <button class="chip ${state.browseFilter === "all" ? "active" : ""}" onclick="setBrowseFilter('all')">All Loaded</button>
+          <button class="chip ${state.browseFilter === "all" ? "active" : ""}" onclick="setBrowseFilter('all')">All Loaded (${fmtNum(ds.loadedCount)})</button>
+          <button class="chip ${state.browseFilter === "unvoted" ? "active" : ""}" onclick="setBrowseFilter('unvoted')">🔥 Unswiped (${fmtNum(ds.unswipedInLoaded)})</button>
+          <button class="chip ${state.browseFilter === "swiped" ? "active" : ""}" onclick="setBrowseFilter('swiped')">✅ Swiped (${fmtNum(ds.swipedInLoaded)})</button>
           <button class="chip ${state.browseFilter === "mine" ? "active" : ""}" onclick="setBrowseFilter('mine')">My Picks (${countLiked(state.mySlot)})</button>
           <button class="chip ${state.browseFilter === "matches" ? "active" : ""}" onclick="setBrowseFilter('matches')">🍿 Our Matches (${countMatches()})</button>
-          <button class="chip ${state.browseFilter === "unvoted" ? "active" : ""}" onclick="setBrowseFilter('unvoted')">Not Yet Swiped</button>
         </div>
       `;
 
@@ -2634,11 +2745,18 @@
     function openRoomHub(tab = "invite") {
       document.getElementById("rh-code").textContent = state.roomCode || "------";
       const partner = partnerProfile();
-      const partnerStr = partner.name ? `${partner.icon} ${partner.name} is in this room (${countTotalVotes(partnerSlot())} swiped).` : "Waiting for your partner to join.";
+      const ds = getDeckStats();
+      const pBreak = getVoteBreakdown(partnerSlot());
+      const pctDone = ds.catalogTotal ? Math.min(100, Math.round((ds.swipedInLoaded / ds.catalogTotal) * 100)) : 0;
+      const leftLabel = `${ds.isEstimate ? "~" : ""}${fmtNum(ds.unswipedCount)}`;
+      const partnerStr = partner.name ? `${partner.icon} ${partner.name} (${fmtNum(pBreak.total)} total swiped)` : "Waiting for your partner to join.";
       document.getElementById("rh-status-box").innerHTML = `
         <strong>Sync:</strong> ${cloudStatus === "live" ? "🟢 Live & Saved Automatically" : "🟡 Local Mode (" + esc(cloudReason) + ")"}<br/>
+        <strong>You (${esc(myProfile().name)}):</strong> ${fmtNum(ds.myTotalSwiped)} total swiped (🔥 ${ds.breakdown.must} · 👀 ${ds.breakdown.maybe} · ✅ ${ds.breakdown.seen} · ✕ ${ds.breakdown.pass})<br/>
         <strong>Partner:</strong> ${esc(partnerStr)}<br/>
-        <strong>Catalogue:</strong> ${esc(catalogSource)}${catalogUpdatedAt ? " (" + esc(catalogUpdatedAt) + ")" : ""}
+        <strong>Current Deck:</strong> ${fmtNum(ds.swipedInLoaded)} swiped vs ${leftLabel} unswiped (${fmtNum(ds.catalogTotal)} matching titles)<br/>
+        <div class="progress-bar-bg" style="margin:6px 0 6px; height:9px;"><div class="progress-bar-fill" style="width:${pctDone}%"></div></div>
+        <strong>Catalogue:</strong> ${esc(catalogSource)}
       `;
       const roomLink = `${getAppBaseUrl()}?room=${state.roomCode}`;
       const mailSubject = `Our SofaMatch Room (${state.roomCode})`;
