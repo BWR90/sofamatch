@@ -1,25 +1,15 @@
 {
-  "name": "SofaMatch",
-  "short_name": "SofaMatch",
-  "description": "Stop spending an hour trying to agree on what to watch. Swipe privately on your streaming apps and build your shared SofaList.",
+  "name": "YouBothLike",
+  "short_name": "YouBothLike",
+  "description": "You swipe. They swipe. We only tell you when you both like the same thing.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FFFBF0",
-  "theme_color": "#FFFBF0",
+  "background_color": "#FBFAFC",
+  "theme_color": "#FBFAFC",
   "icons": [
-    {
-      "src": "assets/logo-icon.png",
-      "sizes": "192x192 512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/logo-square.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "assets/logo-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

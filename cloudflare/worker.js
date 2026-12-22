@@ -9,6 +9,8 @@
 
 // Add your custom domain here later (e.g. "https://sofamatch.app", "https://www.sofamatch.app")
 const ALLOWED_ORIGINS = [
+  "https://youbothlike.com",
+  "https://www.youbothlike.com",
   "https://bwr90.github.io"
 ];
 
