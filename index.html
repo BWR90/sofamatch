@@ -432,8 +432,8 @@
     .desktop-only { display: inline-flex; }
 
     @media (max-width: 1400px) { .wide-only { display: none; } }
-    @media (max-width: 1200px) and (min-width: 961px) { .region-text { display: none; } #region-pill { width: 40px; padding: 0; justify-content: center; } .tb-left { gap: 16px; } }
-    @media (max-width: 960px) {
+    @media (max-width: 1200px) and (min-width: 1041px) { .tb-nav .nav-pill:not(.matches-pill) .nav-badge { display: none; } .region-text { display: none; } #region-pill { width: 40px; padding: 0; justify-content: center; } .tb-left { gap: 16px; } }
+    @media (max-width: 1040px) {
       .tb-nav, .desktop-only { display: none; }
       .mob-nav { display: grid; }
       body.lock-scroll { padding-bottom: calc(var(--mobnav-h) + env(safe-area-inset-bottom, 0px)); }
