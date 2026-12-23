@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /watchlist_rooms/{roomId} {
+
+      function signedIn() { return request.auth != null; }
+      function validCode() { return roomId.matches('^[A-Z0-9]{6,10}$'); }
+
+      // One person: a map with a short name, a short icon and a limited number of votes
+      function validPerson(p) {
+        return p is map
+          && p.get('name', '') is string && p.get('name', '').size() <= 60
+          && p.get('icon', '') is string && p.get('icon', '').size() <= 20
+          && p.get('votes', {}) is map && p.get('votes', {}).size() <= 10000;
+      }
+
+      function validConfig(c) {
+        return c is map
+          && c.get('country', 'GB') is string && c.get('country', 'GB').size() <= 3
+          && c.get('providers', []) is list && c.get('providers', []).size() <= 200;
+      }
+
+      function validRoom(d) {
+        return d.keys().hasOnly(['p1', 'p2', 'config', 'savedTitles', 'updatedAt', 'createdAt'])
+          && (!('p1' in d) || validPerson(d.p1))
+          && (!('p2' in d) || validPerson(d.p2))
+          && (!('config' in d) || validConfig(d.config))
+          && (!('savedTitles' in d) || (d.savedTitles is map && d.savedTitles.size() <= 10000));
+      }
+
+      // Nobody can list or search rooms
+      allow list: if false;
+
+      // The room code is the key
+      allow get: if signedIn() && validCode();
+
+      // New rooms need a full 8-character code, a first person and a config.
+      // This also stops a deleted room coming back when the other person swipes.
+      allow create: if signedIn()
+                    && roomId.matches('^[A-Z0-9]{8}$')
+                    && request.resource.data.keys().hasAll(['p1', 'config'])
+                    && validRoom(request.resource.data);
+
+      allow update: if signedIn() && validCode() && validRoom(request.resource.data);
+
+      // Either person can delete the room for good
+      allow delete: if signedIn() && validCode();
+    }
+
+    // Everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

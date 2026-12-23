@@ -46,6 +46,7 @@ index.html               The whole app
 manifest.json            Name and icons when installed
 api-config.js            Address of the Cloudflare Worker
 firebase-config.js       Firebase project identifiers (public by design)
+firestore.rules          Copy of the live database rules
 cloudflare/worker.js     Copy of the Worker's code
 data/                    Saved catalogues for 7 countries
 scripts/update-catalog.mjs   Refreshes data/, run by .github/workflows/update-catalog.yml
@@ -59,10 +60,10 @@ CNAME                    Custom domain for GitHub Pages
 - **Secrecy is in the app, not the database.** The app hides a partner's swipes until there's a match, but both browsers receive the full room to work that out. The privacy notice says so.
 - **Room data is never trusted.** Everything read from a room or browser storage goes through `cleanRoom()` before use. Send any new field through it too.
 - **A content security policy** at the top of `index.html` lists the only services the app may contact. Add new services there or they'll be blocked.
-- **Secrets:** the TMDB key lives in Cloudflare and GitHub Actions secrets. The Firebase `apiKey` is an identifier, not a password. The Firestore rules protect the data, and are kept in the Firebase console.
+- **Secrets:** the TMDB key lives in Cloudflare and GitHub Actions secrets. The Firebase `apiKey` is an identifier, not a password. The Firestore rules protect the data. `firestore.rules` is a copy: to change the live ones, publish them in the Firebase console.
 - **Erasing data:** *Clear my swipes and leave* removes one person's name and votes. *Delete the room for good* removes everything.
 
-Found a security problem? Please report it privately to the owner rather than opening a public issue.
+Found a security problem? Please email privacy@youbothlike.com rather than opening a public issue.
 
 ## If the domain changes
 

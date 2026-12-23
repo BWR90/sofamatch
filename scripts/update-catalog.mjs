@@ -1,5 +1,5 @@
 // scripts/update-catalog.mjs
-// Zero-dependency Node 20+ weekly catalog builder for SofaMatch.
+// Zero-dependency Node 20+ weekly catalogue builder for YouBothLike.
 // Uses TMDB API (Watch Providers powered by JustWatch) + optional OMDb API.
 
 import fs from "node:fs";
