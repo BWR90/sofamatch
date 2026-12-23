@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <!-- Security: only our own files, Firebase, our catalogue proxy and TMDB images may load. New service? Add it here. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://image.tmdb.org; font-src 'self'; connect-src 'self' https://rsofamatch-api.brendan-rogers90.workers.dev https://*.googleapis.com https://www.gstatic.com https://image.tmdb.org; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://image.tmdb.org; font-src 'self'; connect-src 'self' https://youbothlike.goatcounter.com https://rsofamatch-api.brendan-rogers90.workers.dev https://*.googleapis.com https://www.gstatic.com https://image.tmdb.org; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>YouBothLike: swipe right on something to watch</title>
   <meta name="description" content="You swipe. They swipe. We only tell you when you both like the same thing. A free way for two people to agree on what to watch. No accounts." />
@@ -553,6 +553,15 @@
       <h2 id="lobby-title" style="font-size:2.3rem; line-height:1;">Swipe right on something to watch.</h2>
       <p id="lobby-lede" class="lede">You swipe. They swipe. We only tell you when <strong>you both like</strong> the same thing. No accounts, no awkward vetoes.</p>
 
+      <div id="inapp-note" class="privacy-box" style="display:none;">
+        <strong>You're in <span id="inapp-app">this app's</span> built-in browser.</strong><br/>
+        Open YouBothLike in your own browser first, so you can find your room again. <span id="inapp-how"></span>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <a id="inapp-open" class="btn btn-main" style="flex:1; display:none;">Open in my browser</a>
+          <button type="button" class="btn" style="flex:1;" onclick="copyPageLink()">Copy link</button>
+        </div>
+      </div>
+
       <div id="lobby-active-room-banner" class="privacy-box" style="display:none;"></div>
 
       <div class="m-tabs" id="lobby-tabs">
@@ -930,13 +939,17 @@
       <div class="privacy-box">
         <strong>What we don't collect</strong><br/>
         • Passwords, email addresses or phone numbers. "Email the link to myself" opens your own mail app.<br/>
-        • Advertising cookies, tracking or analytics.
+        • Advertising or tracking cookies. We don't follow you around the web.
+      </div>
+      <div class="info-box">
+        <strong>Anonymous usage counts</strong><br/>
+        To see whether people find this useful, we use GoatCounter to count visits (and which site sent them) and a few milestones: room started, partner joined, first match and installed app. It sets no cookies and never gets your name, room code or swipes. Like any website, it receives your IP address and browser type. A small note on your device stops the same milestone being counted twice. If your browser sends a Global Privacy Control signal, we don't count you.
       </div>
       <div class="info-box">
         <strong>How long we keep it</strong><br/>
         Your room stays until one of you deletes it, so you can come back any time. <strong>Clear my swipes</strong> removes your name and votes. The room's list of saved titles stays, without saying who picked them, until you <strong>delete the room</strong>.
       </div>
-      <p class="fine" style="margin-bottom:16px;"><strong>Services we rely on:</strong> GitHub Pages (hosting), Google Firebase (live sync), Cloudflare (show search) and TMDB (posters and show details). Like any website, they receive your IP address when you connect, and may process it outside the UK. Trailers open on YouTube, and sharing opens the app you pick, under their own privacy policies.</p>
+      <p class="fine" style="margin-bottom:16px;"><strong>Services we rely on:</strong> GitHub Pages (hosting), Google Firebase (live sync), Cloudflare (show search), GoatCounter (usage counts) and TMDB (posters and show details). Like any website, they receive your IP address when you connect, and may process it outside the UK. Trailers open on YouTube, and sharing opens the app you pick, under their own privacy policies.</p>
       <p class="fine" style="margin-bottom:16px;"><strong>Your rights:</strong> you can see, change and delete your data in the app at any time. For questions or requests, email <a href="mailto:privacy@youbothlike.com" class="link-btn">privacy@youbothlike.com</a>. In the UK you can also complain to the Information Commissioner's Office at ico.org.uk.</p>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button class="btn btn-danger" style="flex:1;" onclick="closeModal('privacy-overlay'); openRoomHub('privacy');">Manage or erase my data</button>
@@ -1748,6 +1761,48 @@
       return `mailto:?subject=${encodeURIComponent("My YouBothLike room")}&body=${encodeURIComponent(body)}`;
     }
 
+    // Usage counts (GoatCounter). Only the fixed labels below are sent: never the address, names, room codes or swipes.
+    const STATS_URL = "https://youbothlike.goatcounter.com/count";
+    const COUNT_PREFIX = "yb_counted_";
+    function countUsage(label, onceKey) {
+      if (location.hostname !== "youbothlike.com" || navigator.webdriver || navigator.globalPrivacyControl) return;
+      try {
+        if (onceKey) {
+          if (localStorage.getItem(COUNT_PREFIX + onceKey)) return;
+          localStorage.setItem(COUNT_PREFIX + onceKey, "1");
+        }
+      } catch (e) {}
+      const q = new URLSearchParams({ p: label, rnd: Math.random().toString(36).slice(2, 7) });
+      if (label === "/") {
+        // Where the visit came from: the other site's name only
+        let from = "";
+        try { const r = new URL(document.referrer); if (r.hostname !== location.hostname) from = r.hostname; } catch (e) {}
+        if (/LinkedInApp/.test(navigator.userAgent)) from = "LinkedIn app";
+        if (from) q.set("r", from);
+      } else q.set("e", "true");
+      fetch(STATS_URL + "?" + q, { mode: "no-cors", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true }).catch(() => {});
+    }
+
+    // LinkedIn and similar apps open links in their own browser, which keeps rooms separate from Safari or Chrome
+    function paintInAppNote() {
+      const box = document.getElementById("inapp-note");
+      if (!IN_APP || !box) return;
+      const app = /LinkedInApp/.test(UA) ? "LinkedIn's" : "this app's";
+      document.getElementById("inapp-app").textContent = app;
+      const open = document.getElementById("inapp-open");
+      if (/Android/.test(UA)) {
+        open.href = "intent://" + location.host + location.pathname + location.search + "#Intent;scheme=https;action=android.intent.action.VIEW;end";
+        open.style.display = "";
+      } else {
+        document.getElementById("inapp-how").textContent = "Tap the menu (three dots) and choose Open in browser or Open in Safari. No luck? Copy the link and paste it into your browser.";
+      }
+      box.style.display = "";
+    }
+    async function copyPageLink() {
+      try { await navigator.clipboard.writeText(location.href.replace(/#$/, "")); showToast("Link copied. Paste it into your browser."); }
+      catch (e) { window.prompt("Copy this link:", location.href.replace(/#$/, "")); }
+    }
+
     // Install: one tap where the browser allows it, clear steps where it doesn't
     let installEvent = null;
     const UA = navigator.userAgent;
@@ -1756,7 +1811,7 @@
     function isInstalled() { return navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches; }
     function paintInstallUi() { document.querySelectorAll(".install-only").forEach(b => { b.style.display = isInstalled() ? "none" : ""; if (!IS_IOS && !/Android/.test(UA)) b.textContent = "Install as an app"; }); }
     window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; });
-    window.addEventListener("appinstalled", () => { installEvent = null; markKeep("done"); closeModal("keep-overlay"); showToast("Installed. Look for the two tellies."); });
+    window.addEventListener("appinstalled", () => { countUsage("uses-installed-app", "installed"); installEvent = null; markKeep("done"); closeModal("keep-overlay"); showToast("Installed. Look for the two tellies."); });
     async function startInstall() {
       if (installEvent) {
         const ev = installEvent; installEvent = null;
@@ -1925,7 +1980,7 @@
     function keepOutbox() {
       try { if (Object.keys(outbox).length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox)); else localStorage.removeItem(OUTBOX_KEY); } catch (e) {}
     }
-    function dropOutbox(code) { delete outbox[code + "/p1"]; delete outbox[code + "/p2"]; keepOutbox(); }
+    function dropOutbox(code) { try { localStorage.removeItem(COUNT_PREFIX + "joined_" + code); localStorage.removeItem(COUNT_PREFIX + "match_" + code); } catch (e) {} delete outbox[code + "/p1"]; delete outbox[code + "/p2"]; keepOutbox(); }
     function saveSoon(ms) { if (saveTimer && ms >= SAVE_WAIT) return; clearTimeout(saveTimer); saveTimer = setTimeout(sendOutbox, ms); }
     function queueVote(id, title) {
       saveLocal();
@@ -2078,6 +2133,8 @@
     }
 
     function renderMain() {
+      // Counted on the room starter's device only, so each room is counted once
+      if (state.roomCode && state.mySlot === "p1" && countMatches() > 0) countUsage("first-match", "match_" + state.roomCode);
       renderHeader();
       if (state.view === "swipe") renderSwipeView();
       else if (state.view === "browse") renderBrowseView();
@@ -3124,6 +3181,7 @@
         await fetchCatalogPage(true);
         subscribeRoom(code);
         await pushToCloud(true);
+        countUsage("room-started");
         closeModal("lobby-overlay");
         showToast(`Room ${code} created!`);
         openTour(false);
@@ -3147,6 +3205,7 @@
         await fetchCatalogPage(true);
         subscribeRoom(code);
         await pushToCloud(false);
+        if (found && found[partnerSlot()] && found[partnerSlot()].name) countUsage("partner-joined", "joined_" + code);
         closeModal("lobby-overlay");
         showToast(`You're in, ${name}!`);
         openTour(false);
@@ -3717,6 +3776,9 @@
       const urlRoom = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
       const asSlot = params.get("as") === "p1" ? "p1" : params.get("as") === "p2" ? "p2" : null;
       paintInstallUi();
+      paintInAppNote();
+      countUsage("/");
+      if (isInstalled()) countUsage("uses-installed-app", "installed");
       const isNewVisitor = !urlRoom && !(hasLocal && state.roomCode);
       if (isNewVisitor) { renderMain(); openLobby("create"); }
 

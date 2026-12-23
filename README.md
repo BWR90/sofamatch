@@ -2,7 +2,7 @@
 
 **Swipe right on something to watch.** Live at [youbothlike.com](https://youbothlike.com)
 
-A free, non-commercial web app for two people who can't agree on what to watch. Each person swipes through what's on their streaming services. When both like the same thing, it's a match. No accounts, no ads, no tracking.
+A free, non-commercial web app for two people who can't agree on what to watch. Each person swipes through what's on their streaming services. When both like the same thing, it's a match. No accounts, no ads, no tracking cookies.
 
 Built as a personal learning project with Gemini, Claude and Google AI Studio.
 
@@ -85,3 +85,7 @@ The project began as SofaMatch. `SOFAMATCH_API_URL`, the `sofamatch_*` browser s
 ## Credits
 
 This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability is provided by JustWatch.
+
+## Usage counts
+
+Visits and a few milestones are counted with [GoatCounter](https://www.goatcounter.com) (`youbothlike.goatcounter.com`). `countUsage()` in `index.html` sends fixed labels only. GoatCounter's own script is deliberately not used, because it sends the page's query string, which here can contain a room code.
