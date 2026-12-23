@@ -123,6 +123,7 @@
     /* TOP BAR */
     .topbar { position: sticky; top: 0; z-index: 200; height: var(--topbar-h); background: var(--bg); padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .tb-left { display: flex; align-items: center; gap: 28px; min-width: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .brand-link { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); flex-shrink: 0; border-radius: 12px; }
     .brand-link svg { width: 57px; height: 38px; display: block; }
     .brand-word { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.045em; line-height: 1; padding-bottom: 3px; }
@@ -175,7 +176,7 @@
     .banner-matches .btn-quiet { background: transparent; color: var(--on-brand); text-decoration: underline; }
 
     /* SWIPE VIEW */
-    .swipe-viewport { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 8px 20px 22px; overflow: hidden; max-width: 1080px; margin: 0 auto; }
+    .swipe-viewport { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 16px; padding: 8px 20px 22px; overflow: hidden auto; max-width: 1080px; margin: 0 auto; }
     .swipe-strip { width: 100%; max-width: 980px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; }
     .strip-left, .strip-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .strip-left { justify-content: center; }
@@ -186,9 +187,9 @@
     .filter-pill.spin-pill { background: var(--them); color: var(--on-brand); font-weight: 700; }
     .deck-count-tag { font-size: 0.92rem; font-weight: 500; color: var(--muted); white-space: nowrap; padding: 0 6px; }
 
-    .deck-arena { flex: 1; min-height: 0; width: 100%; max-height: 640px; display: flex; align-items: center; justify-content: center; padding: 4px 0; }
+    .deck-arena { flex: 1; min-height: max(210px, 9.5rem); width: 100%; max-height: 640px; display: flex; align-items: center; justify-content: center; padding: 4px 0; }
     .deck-stage-wrap { --peek: 28px; position: relative; height: 100%; width: min(100%, 460px); }
-    .deck-stage { position: absolute; inset: var(--peek); z-index: 1; touch-action: none; user-select: none; }
+    .deck-stage { position: absolute; inset: var(--peek); z-index: 1; container: card / size; touch-action: none; user-select: none; }
     .swipe-card { position: absolute; inset: 0; border-radius: 32px; overflow: hidden; background: #17121C; color: #FFFFFF; cursor: grab; will-change: transform; }
     .swipe-card:active { cursor: grabbing; }
     .swipe-card.peek { transform: scale(0.97); pointer-events: none; z-index: 1; }
@@ -204,17 +205,36 @@
     .badge-type, .badge-rating { font-weight: 700; font-size: 0.87rem; line-height: 1.2; padding: 7px 13px; border-radius: 999px; background: #17121C; color: #FFFFFF; white-space: nowrap; }
     .badge-type { background: #FFFFFF; color: #17121C; }
     .card-bottom-overlay { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 7px; }
-    .card-title-row h3 { font-size: clamp(1.6rem, 5vw, 2.1rem); line-height: 1.05; }
+    .card-title-row h3 { font-size: clamp(1.6rem, 5vw, 2.1rem); line-height: 1.08; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .card-submeta { font-size: 0.95rem; font-weight: 600; }
     .card-teaser { font-size: 0.95rem; line-height: 1.4; color: #E9E2EE; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .card-footer-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 5px; }
-    .card-provs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .card-provs { min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .c-prov-pill { font-size: 0.85rem; font-weight: 600; color: #E9E2EE; }
-    .c-prov-pill + .c-prov-pill::before { content: "·"; margin-right: 6px; }
+    .c-prov-pill + .c-prov-pill::before { content: "·"; margin: 0 6px; }
     .card-panel-btns { display: inline-flex; align-items: center; gap: 8px; }
     .info-chip-btn, .yt-chip-btn { font-weight: 700; font-size: 0.93rem; line-height: 1; min-height: 44px; padding: 0 17px; border-radius: 999px; border: 0; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; background: #3A3143; color: #FFFFFF; }
     .yt-chip-btn { background: #FFFFFF; color: #17121C; }
     .swipe-card :focus-visible { outline-color: #FFFFFF; }
+    /* The card drops detail as it gets shorter, so its text never reaches the badges. "More info" still has everything. */
+    @container card (max-height: 23rem) {
+      .card-teaser { display: none; }
+      .card-full-bg .pf-emoji { font-size: 2.6rem; margin-bottom: 0; } .card-full-bg .pf-genre { font-size: 1.1rem; }
+      .card-bottom-overlay { padding: 14px 18px 16px; gap: 5px; }
+      .card-title-row h3 { font-size: 1.45rem; -webkit-line-clamp: 2; }
+      .card-submeta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .card-footer-row { gap: 7px; margin-top: 2px; }
+      .card-top-badges { top: 12px; left: 12px; right: 12px; }
+      .card-scrim { background: linear-gradient(to bottom, rgba(14,10,18,0.25) 0%, rgba(14,10,18,0.1) 22%, rgba(14,10,18,0.82) 58%, rgba(14,10,18,0.97) 100%); }
+    }
+    @container card (max-height: 14.5rem) {
+      .card-provs { display: none; }
+      .card-title-row h3 { font-size: 1.3rem; }
+    }
+    @container card (max-height: 11.5rem) {
+      .card-title-row h3 { -webkit-line-clamp: 1; }
+      .card-bottom-overlay { padding-bottom: 12px; }
+    }
 
     .stamp { position: absolute; top: 27%; left: 50%; transform: translateX(-50%); z-index: 9; font-family: var(--font-display); font-weight: 800; font-size: 2.5rem; line-height: 1; letter-spacing: -0.04em; padding: 12px 28px 15px; border-radius: 999px; opacity: 0; pointer-events: none; white-space: nowrap; background: #FFFFFF; color: #17121C; }
     .stamp-must { background: var(--you); }
@@ -468,11 +488,27 @@
       .mob-nav { padding-left: 6px; padding-right: 6px; gap: 0; }
       .mob-nav-btn { font-size: 0.88rem; gap: 4px; }
     }
+    @media (max-width: 345px) { .meta-label { max-width: 44px; } }
     @media (max-height: 700px) {
       .deck-stage-wrap { --peek: 25px; }
       .tour-stage { height: 236px; } .tour-demo-card { width: 126px; height: 180px; }
       .dock-btn .db-ic { width: 50px; height: 50px; }
       .card-teaser { -webkit-line-clamp: 1; }
+    }
+    @media (max-height: 640px) {
+      :root { --topbar-h: 54px; }
+      .swipe-viewport { gap: 8px; padding-top: 0; padding-bottom: 6px; }
+      .deck-stage-wrap { --peek: 23px; }
+      .dock-btn { gap: 3px; }
+      .dock-btn .db-ic { width: 46px; height: 46px; }
+    }
+    /* Phone on its side: card on the left, controls on the right */
+    @media (max-height: 520px) and (min-width: 560px) {
+      .swipe-viewport { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 340px); grid-template-rows: 1fr 1fr; gap: 10px 22px; }
+      .deck-arena { grid-column: 1; grid-row: 1 / 3; width: 100%; height: 100%; padding: 0; }
+      .swipe-strip { grid-column: 2; grid-row: 1; align-self: end; }
+      .swipe-strip .deck-count-tag { display: none; }
+      .action-dock { grid-column: 2; grid-row: 2; align-self: start; }
     }
     @media (max-width: 720px) { .share-layout { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) {
@@ -505,6 +541,7 @@
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="tb-left">
+      <h1 class="sr-only">YouBothLike</h1>
       <a class="brand-link" href="#" onclick="setView('swipe'); return false;" aria-label="YouBothLike home">
         <svg aria-hidden="true"><use href="#yb-mark"/></svg>
         <span class="brand-word">youbothlike</span>
@@ -2302,7 +2339,7 @@
           </div>
           <div class="card-bottom-overlay">
             <div class="card-title-row">
-              <h3>${esc(it.title)}</h3>
+              <h3 aria-level="2">${esc(it.title)}</h3>
             </div>
             <div class="card-submeta" ${isTop ? `id="active-card-submeta" data-item-id="${esc(it.id)}"` : ""}>${esc(it.genre)} · ${esc((detailsCache[it.id] && detailsCache[it.id].status) || it.status)}</div>
             <div class="card-teaser">${esc(it.synopsis)}</div>
@@ -2332,7 +2369,7 @@
               <div id="eh-left" class="edge-hint eh-left" aria-hidden="true">${lineIcon("right")}Pass</div>
               <div id="eh-right" class="edge-hint eh-right" aria-hidden="true">${lineIcon("right")}Must</div>
               <div class="deck-stage" id="deck-stage">
-                ${next ? `<div class="swipe-card peek">${renderCardInner(next, false)}</div>` : ""}
+                ${next ? `<div class="swipe-card peek" aria-hidden="true">${renderCardInner(next, false)}</div>` : ""}
                 <div class="swipe-card top" id="active-card">${renderCardInner(top, true)}</div>
               </div>
             </div>
@@ -2717,7 +2754,7 @@
           ${gridPosterMarkup(item)}
           <div class="g-body">
             ${topBadge}
-            <h3 class="g-title">${esc(item.title)}</h3>
+            <h3 aria-level="2" class="g-title">${esc(item.title)}</h3>
             <div class="g-meta">${esc(item.genre)} · ${esc(item.status)}</div>
             ${providerBadgesHtml(item)}
             <p class="g-syn">${esc(item.synopsis)}</p>
