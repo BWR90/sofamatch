@@ -1895,6 +1895,9 @@
             showToast("You both like something new!");
             checkDelayedMatches(false);
           }
+        } else if (firstSnapshotDone) {
+          leaveDeletedRoom(); // the other person deleted it, so this device forgets it too
+          return;
         }
         renderMain();
       }, err => {
@@ -3158,6 +3161,20 @@
       renderMain();
       openLobby("create");
       showToast("Your swipes and local data have been erased.");
+    }
+
+    function leaveDeletedRoom() {
+      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+      clearBrowserLocalData();
+      state.roomCode = "";
+      state.p1 = { name: "Player 1", icon: "🦊", votes: {} };
+      state.p2 = { name: "", icon: "🐙", votes: {} };
+      state.savedTitles = {}; historyStack.length = 0;
+      try { window.history.replaceState({}, "", getAppBaseUrl()); } catch (e) {}
+      document.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
+      renderMain();
+      openLobby("create");
+      showToast("This room was deleted, so there's nothing left to sync.");
     }
 
     async function deleteWholeRoom() {
