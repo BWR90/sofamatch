@@ -31,6 +31,11 @@
   <meta name="twitter:description" content="You swipe. They swipe. We only tell you when you both like the same thing. A free way for two people to agree on what to watch. No accounts." />
   <meta name="twitter:image" content="https://youbothlike.com/assets/share-preview.png" />
 
+  <!-- iPhone and iPad: an installed app has its own storage, so it must open at the room address, not at start_url -->
+  <script>
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) { var mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.remove(); }
+  </script>
+
   <!-- Light or dark: set before the page draws, so it never flashes the wrong one -->
   <script>
     try { var t = localStorage.getItem("yb_theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
@@ -165,7 +170,6 @@
     .banner-matches { background: var(--both); color: var(--on-brand); }
     .banner-matches .btn { background: var(--on-brand); color: #FBFAFC; }
     .banner-matches .btn-quiet { background: transparent; color: var(--on-brand); text-decoration: underline; }
-    .banner-save { background: var(--them-tint); color: var(--ink); }
 
     /* SWIPE VIEW */
     .swipe-viewport { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 8px 20px 22px; overflow: hidden; max-width: 1080px; margin: 0 auto; }
@@ -355,6 +359,12 @@
     .fine { font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
     .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
     .slot-card { padding: 18px 12px; border: 0; border-radius: 24px; text-align: center; color: var(--on-brand); font-size: 1rem; }
+    .lobby-foot { margin-top: 18px; padding-top: 16px; border-top: 2px solid var(--mist); text-align: center; font-size: 0.97rem; line-height: 1.9; }
+    .how-steps { list-style: none; counter-reset: s; padding: 0; margin: 0 0 18px; display: grid; gap: 12px; }
+    .how-steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; line-height: 1.4; }
+    .how-steps li::before { content: counter(s); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--them); color: var(--on-brand); }
+    .how-steps svg { width: 20px; height: 20px; vertical-align: -4px; }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
     .slot-card .fine { color: var(--on-brand); }
     .slot-p1 { background: var(--you); } .slot-p2 { background: var(--them); }
 
@@ -485,6 +495,7 @@
     <symbol id="ic-right" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></symbol>
     <symbol id="ic-up" viewBox="0 0 24 24"><path d="M12 20V4M5 11L12 4L19 11"/></symbol>
     <symbol id="ic-down" viewBox="0 0 24 24"><path d="M12 4V20M5 13L12 20L19 13"/></symbol>
+    <symbol id="ic-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7L12 3L16 7M8 11H5V21H19V11H16"/></symbol>
     <symbol id="ic-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5Z" fill="currentColor"/></symbol>
   </svg>
 
@@ -518,11 +529,6 @@
     <button class="btn btn-sm" onclick="dismissNewMatchBanner(true)">Open Our List</button>
     <button class="btn btn-sm btn-quiet" onclick="dismissNewMatchBanner(false)" aria-label="Dismiss">✕</button>
   </div>
-  <div id="save-reminder-banner" class="top-banner banner-save">
-    <span>No logins here, so save your room link to get back in.</span>
-    <button class="btn btn-sm btn-main" onclick="openRoomHub('save'); dismissSaveReminder();">Save link</button>
-    <button class="btn btn-sm" onclick="dismissSaveReminder()" aria-label="Dismiss">✕</button>
-  </div>
 
   <main id="main-area"><div class="swipe-viewport"><div class="empty-card"><svg class="empty-mark" aria-hidden="true"><use href="#yb-mark"/></svg><h2>Getting things ready</h2></div></div></main>
 
@@ -542,11 +548,11 @@
       <button id="lobby-close-btn" class="m-close" style="display:none;" onclick="closeModal('lobby-overlay')" aria-label="Close">✕</button>
       <svg class="empty-mark" style="width:108px; height:72px; margin:0 0 12px;" aria-hidden="true"><use href="#yb-mark"/></svg>
       <h2 id="lobby-title" style="font-size:2.3rem; line-height:1;">Swipe right on something to watch.</h2>
-      <p class="lede">You swipe. They swipe. We only tell you when <strong>you both like</strong> the same thing. No accounts, no awkward vetoes.</p>
+      <p id="lobby-lede" class="lede">You swipe. They swipe. We only tell you when <strong>you both like</strong> the same thing. No accounts, no awkward vetoes.</p>
 
       <div id="lobby-active-room-banner" class="privacy-box" style="display:none;"></div>
 
-      <div class="m-tabs">
+      <div class="m-tabs" id="lobby-tabs">
         <button class="m-tab active" id="ltab-create" onclick="switchLobbyTab('create')">Start a room</button>
         <button class="m-tab" id="ltab-join" onclick="switchLobbyTab('join')">Join a room</button>
       </div>
@@ -554,7 +560,6 @@
       <div id="lobby-notice" class="info-box" style="display:none;"></div>
 
       <div id="lobby-existing-wrap" style="display:none; margin-bottom:14px;">
-        <p class="f-label">Been here before?</p>
         <div id="lobby-existing-slots" class="slot-grid"></div>
       </div>
 
@@ -567,7 +572,7 @@
       </div>
 
       <div id="lobby-profile-form">
-        <label class="f-label" for="lobby-name-input">Your name</label>
+        <label class="f-label" id="lobby-name-label" for="lobby-name-input">Your name</label>
         <input id="lobby-name-input" class="input-box" style="width:100%; margin-bottom:16px;" placeholder="e.g. Priya, Jordan or Ellie" maxlength="22" />
 
         <p class="f-label">Your icon</p>
@@ -587,6 +592,34 @@
         <button id="lobby-submit-btn" class="btn btn-you" style="width:100%; min-height:56px; font-size:1.08rem;" onclick="submitLobby()">Start swiping</button>
         <p class="fine" style="text-align:center; margin-top:12px;">No logins, no emails, no tracking cookies. We only store your display name and swipes, to keep your room in sync. <button type="button" class="link-btn" onclick="openPrivacyModal()">Privacy and data</button></p>
       </div>
+      <p id="lobby-foot" class="lobby-foot" style="display:none;"></p>
+    </div>
+  </div>
+
+  <!-- 1b. Keep your room -->
+  <div id="keep-overlay" class="overlay">
+    <div class="modal" style="max-width:440px;" role="dialog" aria-modal="true" aria-labelledby="keep-title">
+      <button class="m-close" onclick="closeKeep()" aria-label="Close">✕</button>
+      <h2 id="keep-title" style="padding-right:44px;">Don't lose your room</h2>
+      <p class="lede">There's no login, so your link is the way back to your swipes and matches. Take ten seconds to save it now.</p>
+      <div class="stack">
+        <a id="keep-mail-btn" class="btn btn-you" href="#" onclick="keepDone()">Email the link to myself</a>
+        <button class="btn btn-main install-only" onclick="keepDone(); startInstall()">Add to my home screen</button>
+        <button class="btn" onclick="keepDone(); copyMyLink()">Copy my link</button>
+      </div>
+      <p class="fine" style="text-align:center; margin:14px 0 6px;">The email opens in your own mail app. We never see your address.</p>
+      <p style="text-align:center;"><button id="keep-later-btn" type="button" class="link-btn" onclick="closeKeep()">Not now</button></p>
+    </div>
+  </div>
+
+  <!-- 1c. Install steps, for browsers that can't do it with one tap -->
+  <div id="install-overlay" class="overlay">
+    <div class="modal" style="max-width:440px;" role="dialog" aria-modal="true" aria-labelledby="install-title">
+      <button class="m-close" onclick="closeModal('install-overlay')" aria-label="Close">✕</button>
+      <h2 id="install-title" style="padding-right:44px;">Keep it on your home screen</h2>
+      <p class="lede">It opens full screen like an app, straight into your room.</p>
+      <ol id="install-steps" class="how-steps"></ol>
+      <button class="btn btn-main" style="width:100%;" onclick="closeModal('install-overlay')">Got it</button>
     </div>
   </div>
 
@@ -635,10 +668,11 @@
       </div>
 
       <div id="rpanel-save" style="display:none;">
-        <p class="lede">There are no logins, so this link is your way back in. Bookmark it or email it to yourself. It opens your own email app, and we never see your address.</p>
+        <p class="lede">There's no login, so this link is your way back in. It's yours, so use Invite for theirs. The email opens in your own mail app, and we never see your address.</p>
         <div style="display:flex; flex-direction:column; gap:8px;">
           <a id="mailto-self-btn" class="btn btn-main" href="#">Email the link to myself</a>
-          <button class="btn" onclick="copyRoomLink()">Copy room link</button>
+          <button class="btn install-only" onclick="closeModal('room-overlay'); startInstall()">Add to my home screen</button>
+          <button class="btn" onclick="copyMyLink()">Copy my link</button>
           <button class="btn" onclick="reconnectCloud()">Refresh live sync</button>
         </div>
       </div>
@@ -764,6 +798,7 @@
         <button class="m-tab" data-theme-choice="light" onclick="setAppTheme('light')">Light</button>
         <button class="m-tab" data-theme-choice="dark" onclick="setAppTheme('dark')">Dark</button>
       </div>
+      <button class="btn install-only" style="width:100%; margin-top:20px;" onclick="closeModal('profile-overlay'); startInstall()">Add to my home screen</button>
       <p style="text-align:center; margin-top:20px;"><button type="button" class="link-btn" onclick="closeModal('profile-overlay'); openTour(true);">How swiping works</button></p>
     </div>
   </div>
@@ -886,7 +921,7 @@
         • Your chosen display name and emoji icon. No real name needed, so use a nickname if you prefer.<br/>
         • Your selected country, streaming services and swipe votes (Must, Maybe, Seen, Pass).<br/>
         • An anonymous random room code so you and your partner can sync live.<br/>
-        • Browser <code>localStorage</code> and an anonymous Firebase session token, strictly necessary to keep your room synced, plus your light or dark choice on this device.
+        • Browser <code>localStorage</code> and an anonymous Firebase session token, strictly necessary to keep your room synced, plus your light or dark choice and which reminders you've seen on this device.
       </div>
       <div class="privacy-box">
         <strong>What we never collect</strong><br/>
@@ -1077,7 +1112,8 @@
     const LOCAL_KEY = "sofamatch_v3";
     const TOUR_KEY = "sofamatch_seen_tour_v1";
     const SEEN_MATCH_PREFIX = "sofamatch_seen_matches_";
-    const SAVE_REMIND_PREFIX = "sofamatch_saved_remind_";
+    const SAVE_REMIND_PREFIX = "sofamatch_saved_remind_"; // older banner, only cleared now
+    const KEEP_PREFIX = "yb_keep_";
 
     let db = null;
     let unsubRoom = null;
@@ -1637,17 +1673,62 @@
       markAllMatchesSeen();
       if (goToMatches) setView("watchlist");
     }
-    function maybeShowSaveReminder() {
-      if (!state.roomCode) return;
-      try {
-        if (!localStorage.getItem(SAVE_REMIND_PREFIX + state.roomCode)) {
-          document.getElementById("save-reminder-banner").classList.add("show");
-        }
-      } catch (e) {}
+    // "Don't lose your room": after 5 swipes, and once more after 25 if they said not now
+    function maybeAskToKeep() {
+      if (!state.roomCode || document.querySelector(".overlay.open")) return;
+      const n = Object.keys(myProfile().votes || {}).length;
+      let was = null;
+      try { was = localStorage.getItem(KEEP_PREFIX + state.roomCode); } catch (e) { return; }
+      if (was === "done" || n < (was === "later" ? 25 : 5)) return;
+      document.getElementById("keep-mail-btn").href = selfMailHref();
+      document.getElementById("keep-later-btn").textContent = "Not now";
+      document.getElementById("keep-overlay").classList.add("open");
+      markKeep(was === "later" ? "done" : "later");
     }
-    function dismissSaveReminder() {
-      document.getElementById("save-reminder-banner").classList.remove("show");
-      if (state.roomCode) { try { localStorage.setItem(SAVE_REMIND_PREFIX + state.roomCode, "1"); } catch (e) {} }
+    function markKeep(v) { try { localStorage.setItem(KEEP_PREFIX + state.roomCode, v); } catch (e) {} }
+    function keepDone() { markKeep("done"); document.getElementById("keep-later-btn").textContent = "Done, back to swiping"; }
+    function closeKeep() { closeModal("keep-overlay"); }
+
+    // Your own link remembers which of the two people you are. The invite link never does.
+    function myRoomLink() { return `${getAppBaseUrl()}?room=${state.roomCode}&as=${state.mySlot}`; }
+    function copyMyLink() { copyRawText(myRoomLink(), "Your link is copied"); }
+    function selfMailHref() {
+      const them = partnerProfile().name;
+      const body = [`This is your way back into your YouBothLike room${them ? " with " + them : ""}:`, "", myRoomLink(), "",
+        `Room code: ${state.roomCode}`, "", "There's no password. Open the link on any phone or computer to carry on where you left off.",
+        "", "This link is just for you. To invite someone, use the Invite button in the app."].join("\n");
+      return `mailto:?subject=${encodeURIComponent("My YouBothLike room")}&body=${encodeURIComponent(body)}`;
+    }
+
+    // Install: one tap where the browser allows it, clear steps where it doesn't
+    let installEvent = null;
+    const UA = navigator.userAgent;
+    const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const IN_APP = /LinkedInApp|FBAN|FBAV|Instagram|; wv\)/.test(UA);
+    function isInstalled() { return navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches; }
+    function paintInstallUi() { document.querySelectorAll(".install-only").forEach(b => { b.style.display = isInstalled() ? "none" : ""; if (!IS_IOS && !/Android/.test(UA)) b.textContent = "Install as an app"; }); }
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; });
+    window.addEventListener("appinstalled", () => { installEvent = null; markKeep("done"); closeModal("keep-overlay"); showToast("Installed. Look for the two tellies."); });
+    async function startInstall() {
+      if (installEvent) {
+        const ev = installEvent; installEvent = null;
+        ev.prompt();
+        try { await ev.userChoice; } catch (e) {}
+        return;
+      }
+      const share = '<svg class="line-ic" aria-hidden="true"><use href="#ic-share"/></svg>';
+      const steps = IN_APP
+        ? ["Open the menu in the corner of this screen and choose <strong>Open in browser</strong>.", "In your browser, tap <strong>You</strong> (your icon, top right), then <strong>Add to my home screen</strong>."]
+        : IS_IOS
+        ? [`Tap <strong>Share</strong> ${share} in your browser. Can't see it? Tap the <strong>three dots</strong> first.`, "Scroll down and tap <strong>Add to Home Screen</strong>. It may be under <strong>View More</strong>.", "Leave <strong>Open as Web App</strong> on if you see it, then tap <strong>Add</strong>."]
+        : /Android/.test(UA)
+        ? ["Tap your browser's <strong>menu</strong>, usually three dots or lines.", "Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.", "Tap <strong>Install</strong> or <strong>Add</strong> to confirm."]
+        : ["In Chrome or Edge, open the <strong>menu</strong> at the top right.", "Look for <strong>Install YouBothLike</strong>. In Chrome it may be under <strong>Cast, save and share</strong>.", "In Safari on a Mac, use <strong>File</strong>, then <strong>Add to Dock</strong>. In other browsers, bookmark this page."];
+      document.getElementById("install-steps").innerHTML = steps.map(t => `<li><span>${t}</span></li>`).join("");
+      // iPhones save the address as it is right now, so make it this person's own link while the steps are open
+      if (IS_IOS && state.roomCode) { try { window.history.replaceState({}, "", myRoomLink()); } catch (e) {} }
+      closeModal("keep-overlay");
+      document.getElementById("install-overlay").classList.add("open");
     }
     function pulseMatchesNav() {
       ["top-matches-btn", "mob-matches-btn"].forEach(id => {
@@ -1702,6 +1783,7 @@
       try {
         const url = new URL(window.location.href);
         url.searchParams.set("room", code);
+        url.searchParams.delete("as");
         url.hash = "";
         window.history.replaceState({}, "", url.toString());
       } catch (e) {}
@@ -2203,6 +2285,7 @@
         } else if (dir === "down") {
           showToast(`Marked "${item.title}" as Seen`);
         }
+        maybeAskToKeep();
       }, 200);
     }
 
@@ -2772,7 +2855,7 @@
     function pickLobbyIcon(ic) { pickedLobbyIcon = ic; renderIconGrid("lobby-icon-grid", ic, "pickLobbyIcon"); }
     function pickEditIcon(ic) { pickedEditIcon = ic; renderIconGrid("edit-icon-grid", ic, "pickEditIcon"); }
 
-    async function openLobby(mode, prefillCode) {
+    async function openLobby(mode, prefillCode, asSlot) {
       lobbyMode = mode || "create";
       const active = hasActiveRoom();
       const closeBtn = document.getElementById("lobby-close-btn");
@@ -2781,7 +2864,7 @@
       if (activeBanner) {
         if (active) {
           activeBanner.style.display = "block";
-          activeBanner.innerHTML = `<strong>You're in room ${esc(state.roomCode)}.</strong> Starting or joining another one won't delete it. Copy the link first if you want to come back: <button type="button" class="link-btn" onclick="copyRoomLink()">Copy current link</button>`;
+          activeBanner.innerHTML = `<strong>You're in room ${esc(state.roomCode)}.</strong> Starting or joining another one won't delete it. Copy the link first if you want to come back: <button type="button" class="link-btn" onclick="copyMyLink()">Copy current link</button>`;
         } else {
           activeBanner.style.display = "none";
         }
@@ -2795,7 +2878,11 @@
       populateCountrySelect("lobby-country-select", draftLobbyCountry);
       switchLobbyTab(lobbyMode);
       document.getElementById("lobby-overlay").classList.add("open");
-      if (prefillCode) lookupRoomForJoin();
+      if (prefillCode) {
+        lobbyIntro("Opening your room", "One moment.");
+        ["lobby-tabs", "lobby-join-code-wrap", "lobby-profile-form"].forEach(id => { document.getElementById(id).style.display = "none"; });
+        lookupRoomForJoin(asSlot);
+      }
 
       const provs = await loadProvidersForRegion(draftLobbyCountry);
       draftLobbyProviders = state.config.providers && state.config.providers.length
@@ -2804,8 +2891,20 @@
       renderLobbyProviders();
     }
 
+    const LOBBY_TITLE = "Swipe right on something to watch.";
+    const LOBBY_LEDE = document.getElementById("lobby-lede").innerHTML;
+    function lobbyIntro(title, lede) { document.getElementById("lobby-title").textContent = title; document.getElementById("lobby-title").style.fontSize = "1.9rem"; document.getElementById("lobby-lede").textContent = lede; }
+    function lobbyFoot(html) { const f = document.getElementById("lobby-foot"); f.innerHTML = html; f.style.display = html ? "block" : "none"; }
+
     function switchLobbyTab(tab) {
       lobbyMode = tab;
+      document.getElementById("lobby-title").textContent = LOBBY_TITLE;
+      document.getElementById("lobby-title").style.fontSize = "2.3rem";
+      document.getElementById("lobby-lede").innerHTML = LOBBY_LEDE;
+      document.getElementById("lobby-tabs").style.display = "";
+      document.getElementById("lobby-profile-form").style.display = "block";
+      document.getElementById("lobby-name-label").textContent = "Your name";
+      lobbyFoot("");
       document.getElementById("ltab-create").classList.toggle("active", tab === "create");
       document.getElementById("ltab-join").classList.toggle("active", tab === "join");
       document.getElementById("lobby-join-code-wrap").style.display = tab === "join" ? "block" : "none";
@@ -2815,7 +2914,39 @@
       document.getElementById("lobby-submit-btn").textContent = tab === "create" ? "Start swiping" : "Join and start swiping";
     }
 
-    async function lookupRoomForJoin() {
+    // Someone new, following an invite
+    function showInvite(host) {
+      const d = lookedUpRoomData.data[host];
+      lobbyMode = "join";
+      lobbyIntro(`${d.name} wants to watch something with you`, `Swipe in secret and find out what you both like. Watch trailers, see ratings, pick in seconds.`);
+      ["lobby-tabs", "lobby-join-code-wrap", "lobby-region-wrap", "lobby-notice", "lobby-existing-wrap"].forEach(id => { document.getElementById(id).style.display = "none"; });
+      document.getElementById("lobby-profile-form").style.display = "block";
+      document.getElementById("lobby-name-label").textContent = "What's your name?";
+      const input = document.getElementById("lobby-name-input");
+      if (input.value.trim().toLowerCase() === d.name.trim().toLowerCase()) input.value = "";
+      document.getElementById("lobby-submit-btn").textContent = "Join and start swiping";
+      const icon = d.icon || "🦊";
+      if (pickedLobbyIcon === icon) pickLobbyIcon(icon === "🐙" ? "🦊" : "🐙"); // two people, two icons
+      lobbyFoot(`Are you ${esc(d.name)}? <button type="button" class="link-btn" onclick="resumeExistingSlot('${host}')">Go back to your room</button>`);
+    }
+
+    // Someone who has been here before. "only" is set when they used their own saved link
+    function showWelcomeBack(only) {
+      const d = lookedUpRoomData.data;
+      const both = Boolean(d.p1 && d.p1.name && d.p2 && d.p2.name);
+      const slots = only ? [only] : ["p1", "p2"];
+      lobbyIntro(only ? `Welcome back, ${d[only].name}` : "Welcome back. Which one are you?", only ? "Your swipes and matches are all here." : "Tap your name to carry on where you left off.");
+      ["lobby-tabs", "lobby-join-code-wrap", "lobby-profile-form", "lobby-notice"].forEach(id => { document.getElementById(id).style.display = "none"; });
+      document.getElementById("lobby-existing-wrap").style.display = "block";
+      document.getElementById("lobby-existing-slots").innerHTML = slots.map(k => `
+        <button class="slot-card slot-${k}" ${only ? 'style="grid-column:1/-1;"' : ""} onclick="resumeExistingSlot('${k}')"><div style="font-size:1.8rem;">${esc(d[k].icon || (k === "p1" ? "🦊" : "🐙"))}</div><div class="serif" style="font-size:1.3rem;">${only ? "Carry on as " : "I'm "}${esc(d[k].name)}</div></button>`).join("");
+      const other = only === "p1" ? "p2" : "p1";
+      lobbyFoot(only
+        ? `Not ${esc(d[only].name)}? <button type="button" class="link-btn" onclick="${both ? "showWelcomeBack()" : `showInvite('${only}')`}">${both ? `I'm ${esc(d[other].name)}` : "I'm joining them"}</button>`
+        : `Neither of these? Rooms are for two. <button type="button" class="link-btn" onclick="switchLobbyTab('create')">Start your own</button>`);
+    }
+
+    async function lookupRoomForJoin(asSlot) {
       await bootReady;
       const raw = (document.getElementById("join-code-input").value || "").trim();
       const backup = decodeBackup(raw);
@@ -2828,29 +2959,21 @@
       const existSlots = document.getElementById("lobby-existing-slots");
       lookedUpRoomData = null;
 
-      if (!db) { notice.textContent = "Room " + code + " ready in Local mode."; notice.style.display = "block"; return; }
+      const plainForm = () => { switchLobbyTab("join"); };
+      if (!db) { plainForm(); notice.textContent = "Room " + code + " ready in Local mode."; notice.style.display = "block"; return; }
       try {
         const snap = await db.collection("watchlist_rooms").doc(code).get();
-        if (!snap.exists) { notice.textContent = `No room found for "${code}".`; notice.style.display = "block"; existWrap.style.display = "none"; return; }
+        if (!snap.exists) { plainForm(); notice.textContent = `We can't find room ${code}. Check the code, or ask for a new link.`; notice.style.display = "block"; existWrap.style.display = "none"; return; }
         const d = snap.data();
         lookedUpRoomData = { code, data: d };
-        const cc = (d.config && d.config.country) || "GB";
-        const hasP1 = d.p1 && d.p1.name, hasP2 = d.p2 && d.p2.name;
-
-        if (hasP1 && hasP2) {
-          notice.textContent = `Room ${code} (${countryFlag(cc)} ${regionName(cc)}) found! Tap your name to jump back in.`;
-          notice.style.display = "block"; existWrap.style.display = "block";
-          existSlots.innerHTML = `
-            <button class="slot-card slot-p1" onclick="resumeExistingSlot('p1')"><div style="font-size:1.8rem;">${esc(d.p1.icon||"🦊")}</div><div class="serif" style="font-size:1.3rem;">${esc(d.p1.name)}</div><div class="fine">Tap to continue</div></button>
-            <button class="slot-card slot-p2" onclick="resumeExistingSlot('p2')"><div style="font-size:1.8rem;">${esc(d.p2.icon||"🐙")}</div><div class="serif" style="font-size:1.3rem;">${esc(d.p2.name)}</div><div class="fine">Tap to continue</div></button>
-          `;
-        } else if (hasP1) {
-          notice.textContent = `${d.p1.icon||"🦊"} ${d.p1.name} invited you to Room ${code} (${countryFlag(cc)} ${regionName(cc)})! Enter your name below to join.`;
-          notice.style.display = "block"; existWrap.style.display = "block";
-          if (pickedLobbyIcon === (d.p1.icon || "🦊")) pickLobbyIcon(d.p1.icon === "🐙" ? "🦊" : "🐙"); // two people, two icons
-          existSlots.innerHTML = `<button class="slot-card slot-p1" style="grid-column:1/-1;" onclick="resumeExistingSlot('p1')"><span>I'm already ${esc(d.p1.icon||"🦊")} <strong>${esc(d.p1.name)}</strong>. Resume my picks.</span></button>`;
-        }
-      } catch (e) { notice.textContent = "Could not look up room online right now."; notice.style.display = "block"; }
+        const hasP1 = Boolean(d.p1 && d.p1.name), hasP2 = Boolean(d.p2 && d.p2.name);
+        if ((asSlot === "p1" && hasP1) || (asSlot === "p2" && hasP2)) {
+          if (isInstalled()) { await resumeExistingSlot(asSlot); return; } // their own home screen app: no question needed
+          showWelcomeBack(asSlot);
+        } else if (hasP1 && hasP2) showWelcomeBack();
+        else if (hasP1 || hasP2) showInvite(hasP1 ? "p1" : "p2");
+        else plainForm();
+      } catch (e) { plainForm(); notice.textContent = "We couldn't reach the room just now. Check your connection, then tap Find room."; notice.style.display = "block"; }
     }
 
     async function resumeExistingSlot(slot) {
@@ -2897,27 +3020,29 @@
         await pushToCloud(true);
         closeModal("lobby-overlay");
         showToast(`Room ${code} created!`);
-        maybeShowSaveReminder();
         openTour(false);
       } else {
         const raw = (document.getElementById("join-code-input").value || "").trim();
         const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
         if (code.length < 4) { showToast("Enter your partner's room code"); return; }
-        state.roomCode = code; state.mySlot = "p2";
+        // Always know who is in the room first, so a third person can never take someone's place
+        if (db && !(lookedUpRoomData && lookedUpRoomData.code === code)) { await lookupRoomForJoin(); return; }
+        const found = lookedUpRoomData && lookedUpRoomData.code === code ? lookedUpRoomData.data : null;
+        if (found && found.p1 && found.p1.name && found.p2 && found.p2.name) { showWelcomeBack(); return; }
+        state.roomCode = code; state.mySlot = found && found.p2 && found.p2.name && !(found.p1 && found.p1.name) ? "p1" : "p2";
         if (lookedUpRoomData && lookedUpRoomData.code === code) {
           if (lookedUpRoomData.data.config) state.config = { providerNames: {}, ...lookedUpRoomData.data.config };
-          if (lookedUpRoomData.data.p1) state.p1 = lookedUpRoomData.data.p1;
+          if (lookedUpRoomData.data[partnerSlot()]) state[partnerSlot()] = lookedUpRoomData.data[partnerSlot()];
           if (lookedUpRoomData.data.savedTitles) state.savedTitles = lookedUpRoomData.data.savedTitles;
         }
         state.filters.langs = defaultLangsFor(state.config.country);
-        state.p2 = { name, icon: pickedLobbyIcon, votes: {} };
+        state[state.mySlot] = { name, icon: pickedLobbyIcon, votes: {} };
         updateUrlRoom(code); saveLocal();
         await fetchCatalogPage(true);
         subscribeRoom(code);
         await pushToCloud(false);
         closeModal("lobby-overlay");
-        showToast(`Joined Room ${code}!`);
-        maybeShowSaveReminder();
+        showToast(`You're in, ${name}!`);
         openTour(false);
       }
     }
@@ -2953,13 +3078,7 @@
         ${fmtNum(ds.swipedInLoaded)} swiped, ${leftLabel} to go<br/>
         <span class="fine">${esc(catalogSource)}</span>
       `;
-      const roomLink = `${getAppBaseUrl()}?room=${state.roomCode}`;
-      const mailSubject = `Our YouBothLike room (${state.roomCode})`;
-      const mailBody = [
-        `Here is our private room link. Use it to check Our List, swipe new titles or add streaming services:`,
-        "", roomLink, "", `Room code: ${state.roomCode}`, "", `(No login needed. Tap the link and pick your name.)`
-      ].join("\n");
-      document.getElementById("mailto-self-btn").href = `mailto:?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+      document.getElementById("mailto-self-btn").href = selfMailHref();
       switchRoomTab(tab);
       document.getElementById("room-overlay").classList.add("open");
     }
@@ -2984,6 +3103,7 @@
         if (state.roomCode) {
           localStorage.removeItem(SEEN_MATCH_PREFIX + state.roomCode);
           localStorage.removeItem(SAVE_REMIND_PREFIX + state.roomCode);
+          localStorage.removeItem(KEEP_PREFIX + state.roomCode);
         }
       } catch (e) {}
     }
@@ -3044,14 +3164,13 @@
 
     function updateInvitePreview() {
       const link = `${getAppBaseUrl()}?room=${state.roomCode}`;
-      const me = myProfile();
       const lines = [
-        `Sick of spending an hour scrolling trying to agree on what to watch?`,
-        `${me.name} has started a private room for us on YouBothLike. Swipe in your own time, and it only tells us when we both like the same thing.`,
-        "", `Join our room:`, link, "", `Room code: ${state.roomCode}`, "",
-        "Quick guide (no account needed, swipes stay secret until we match):",
-        "- Swipe right: Must", "- Swipe up: Maybe",
-        "- Swipe down: Seen it", "- Swipe left: Pass"
+        "Shall we skip the usual hour of scrolling and actually pick something to watch?", "",
+        "I've started a private room for us on YouBothLike. We each swipe through what's on streaming in our own time, and it only tells us when we both like the same thing.", "",
+        "You can watch the trailers and see the ratings, and each pick takes seconds. It's free, with nothing to download and no sign-up.", "",
+        "Join me here:", link, "",
+        "Swipe right for Must, up for Maybe, down for Seen it, left for Pass. I won't see your swipes unless we match.", "",
+        `Room code, if you need it: ${state.roomCode}`
       ];
       if (cloudStatus !== "live") lines.push("", `Offline Backup Code: ${encodeBackup()}`);
       const msg = lines.join("\n");
@@ -3059,7 +3178,6 @@
       document.getElementById("wa-invite-btn").href = "https://wa.me/?text=" + encodeURIComponent(msg);
     }
 
-    function copyRoomLink() { copyRawText(`${getAppBaseUrl()}?room=${state.roomCode}`, "Room link copied"); }
 
     function applyBackupObj(d) {
       if (d.r) state.roomCode = d.r;
@@ -3403,6 +3521,7 @@
         return;
       }
       document.getElementById(id).classList.remove("open");
+      if (id === "install-overlay" && state.roomCode) updateUrlRoom(state.roomCode);
     }
     document.querySelectorAll(".overlay").forEach(ov => ov.addEventListener("click", e => {
       if (e.target === ov) {
@@ -3488,6 +3607,8 @@
 
       const params = new URLSearchParams(window.location.search);
       const urlRoom = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const asSlot = params.get("as") === "p1" ? "p1" : params.get("as") === "p2" ? "p2" : null;
+      paintInstallUi();
       const isNewVisitor = !urlRoom && !(hasLocal && state.roomCode);
       if (isNewVisitor) { renderMain(); openLobby("create"); }
 
@@ -3503,11 +3624,12 @@
 
       if (urlRoom) {
         if (hasLocal && state.roomCode === urlRoom) {
+          updateUrlRoom(urlRoom);
           await fetchCatalogPage(true);
           subscribeRoom(urlRoom);
           openTour(false);
         } else {
-          openLobby("join", urlRoom);
+          openLobby("join", urlRoom, asSlot);
         }
       } else if (hasLocal && state.roomCode) {
         updateUrlRoom(state.roomCode);
