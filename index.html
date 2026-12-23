@@ -60,6 +60,8 @@
       --you: #FF5C8A;
       --them: #FFC52E;
       --both: #FF4326;
+      --seen: #74C7F2;
+      --pass: #C9A6FF;
       --on-brand: #17121C;
       /* Light theme */
       color-scheme: light;
@@ -177,12 +179,12 @@
     .filter-pill.spin-pill { background: var(--them); color: var(--on-brand); font-weight: 700; }
     .deck-count-tag { font-size: 0.92rem; font-weight: 500; color: var(--muted); white-space: nowrap; padding: 0 6px; }
 
-    .deck-arena { flex: 1; min-height: 0; width: 100%; max-height: 640px; display: flex; align-items: center; justify-content: center; padding: 16px 0 18px; }
-    .deck-stage-wrap { position: relative; height: 100%; width: min(100%, 420px); }
-    .deck-stage { position: relative; width: 100%; height: 100%; touch-action: none; user-select: none; }
+    .deck-arena { flex: 1; min-height: 0; width: 100%; max-height: 640px; display: flex; align-items: center; justify-content: center; padding: 4px 0; }
+    .deck-stage-wrap { --peek: 28px; position: relative; height: 100%; width: min(100%, 460px); }
+    .deck-stage { position: absolute; inset: var(--peek); z-index: 1; touch-action: none; user-select: none; }
     .swipe-card { position: absolute; inset: 0; border-radius: 32px; overflow: hidden; background: #17121C; color: #FFFFFF; cursor: grab; will-change: transform; }
     .swipe-card:active { cursor: grabbing; }
-    .swipe-card.peek { transform: translateY(12px) scale(0.94); transform-origin: bottom; opacity: 0.55; pointer-events: none; z-index: 1; }
+    .swipe-card.peek { transform: scale(0.97); pointer-events: none; z-index: 1; }
     .swipe-card.top { z-index: 5; transition: transform 0.28s var(--spring), opacity 0.22s; }
     .swipe-card.dragging { transition: none; }
     .card-full-bg { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 20px 34%; text-align: center; color: #17121C; }
@@ -191,7 +193,7 @@
     .card-full-bg .pf-genre { font-size: 1.5rem; }
     .card-full-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; z-index: 2; pointer-events: none; }
     .card-scrim { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(to bottom, rgba(14,10,18,0.3) 0%, rgba(14,10,18,0) 24%, rgba(14,10,18,0) 42%, rgba(14,10,18,0.9) 74%, rgba(14,10,18,0.97) 100%); }
-    .card-top-badges { position: absolute; top: 24px; left: 16px; right: 16px; z-index: 5; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none; }
+    .card-top-badges { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 5; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none; }
     .badge-type, .badge-rating { font-weight: 700; font-size: 0.87rem; line-height: 1.2; padding: 7px 13px; border-radius: 999px; background: #17121C; color: #FFFFFF; white-space: nowrap; }
     .badge-type { background: #FFFFFF; color: #17121C; }
     .card-bottom-overlay { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 7px; }
@@ -207,18 +209,23 @@
     .yt-chip-btn { background: #FFFFFF; color: #17121C; }
     .swipe-card :focus-visible { outline-color: #FFFFFF; }
 
-    .stamp { position: absolute; top: 42%; left: 50%; transform: translateX(-50%); z-index: 9; font-family: var(--font-display); font-weight: 800; font-size: 2.5rem; line-height: 1; letter-spacing: -0.04em; padding: 12px 28px 15px; border-radius: 999px; opacity: 0; pointer-events: none; white-space: nowrap; background: #FFFFFF; color: #17121C; }
+    .stamp { position: absolute; top: 27%; left: 50%; transform: translateX(-50%); z-index: 9; font-family: var(--font-display); font-weight: 800; font-size: 2.5rem; line-height: 1; letter-spacing: -0.04em; padding: 12px 28px 15px; border-radius: 999px; opacity: 0; pointer-events: none; white-space: nowrap; background: #FFFFFF; color: #17121C; }
     .stamp-must { background: var(--you); }
     .stamp-maybe { background: var(--them); }
+    .stamp-watched { background: var(--seen); }
+    .stamp-pass { background: var(--pass); }
 
-    /* Direction labels: always on the card edges, and they grow as you drag that way */
-    .edge-hint { position: absolute; z-index: 25; pointer-events: none; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; line-height: 1; white-space: nowrap; background: var(--ink); color: var(--bg); box-shadow: 0 0 0 3px var(--bg); transition: scale 0.16s var(--spring); }
-    .edge-hint svg { width: 15px; height: 15px; stroke-width: 3; }
-    .eh-top { top: -14px; left: 50%; translate: -50% 0; background: var(--them); color: var(--on-brand); }
-    .eh-bottom { bottom: -16px; left: 50%; translate: -50% 0; }
-    .eh-left { left: -12px; top: 28%; }
-    .eh-right { right: -12px; top: 28%; background: var(--you); color: var(--on-brand); }
-    .edge-hint.lit { scale: 1.22; }
+    /* Four coloured cards tucked behind the poster. Each one peeks out on the side you swipe towards. */
+    .edge-hint { position: absolute; z-index: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 28px; color: var(--on-brand); font-weight: 700; font-size: 0.88rem; line-height: 1; white-space: nowrap; transition: translate 0.18s var(--spring); }
+    .edge-hint svg { width: 14px; height: 14px; stroke-width: 3; flex: none; }
+    .eh-top, .eh-bottom { left: calc(var(--peek) + 26px); right: calc(var(--peek) + 26px); height: 50%; }
+    .eh-left, .eh-right { top: calc(var(--peek) + 26px); bottom: calc(var(--peek) + 26px); width: 50%; writing-mode: vertical-rl; }
+    .eh-top { top: 0; background: var(--them); align-items: flex-start; padding-top: calc((var(--peek) - 0.88rem) / 2); }
+    .eh-bottom { bottom: 0; background: var(--seen); align-items: flex-end; padding-bottom: calc((var(--peek) - 0.88rem) / 2); }
+    .eh-left { left: 0; background: var(--pass); rotate: 180deg; align-items: flex-start; padding-right: calc((var(--peek) - 0.88rem) / 2); }
+    .eh-right { right: 0; background: var(--you); align-items: flex-start; padding-right: calc((var(--peek) - 0.88rem) / 2); }
+    .eh-top.lit { translate: 0 -7px; } .eh-bottom.lit { translate: 0 7px; }
+    .eh-left.lit { translate: -7px 0; } .eh-right.lit { translate: 7px 0; }
 
     .action-dock { width: 100%; max-width: 420px; flex-shrink: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
     .dock-btn { font-weight: 600; font-size: 0.9rem; border: 0; background: transparent; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 20px; }
@@ -227,6 +234,8 @@
     .dock-btn:hover .db-ic { background: var(--mist-strong); transform: translateY(-2px); }
     .dock-btn:active .db-ic, .dock-btn.lit .db-ic { transform: scale(1.12); }
     .db-undo .db-ic, .db-undo:hover .db-ic { background: transparent; color: var(--muted); }
+    .db-pass .db-ic, .db-pass:hover .db-ic { background: var(--pass); color: var(--on-brand); }
+    .db-watched .db-ic, .db-watched:hover .db-ic { background: var(--seen); color: var(--on-brand); }
     .db-maybe .db-ic, .db-maybe:hover .db-ic { background: var(--them); color: var(--on-brand); }
     .db-must .db-ic, .db-must:hover .db-ic { background: var(--you); color: var(--on-brand); }
 
@@ -428,6 +437,7 @@
       .meta-label { max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
       .region-text { display: none; }
       #region-pill { width: 40px; padding: 0; justify-content: center; }
+      .deck-arena { width: calc(100% + 24px); }
       .swipe-strip { flex-wrap: nowrap; justify-content: space-between; }
       .strip-left, .strip-right { flex-wrap: nowrap; }
       .filter-pill { padding: 0 14px; }
@@ -446,7 +456,7 @@
       .mob-nav-btn { font-size: 0.88rem; gap: 4px; }
     }
     @media (max-height: 700px) {
-      .eh-left, .eh-right { top: 20%; }
+      .deck-stage-wrap { --peek: 25px; }
       .tour-stage { height: 236px; } .tour-demo-card { width: 126px; height: 180px; }
       .dock-btn .db-ic { width: 50px; height: 50px; }
       .card-teaser { -webkit-line-clamp: 1; }
@@ -2063,8 +2073,8 @@
             <div class="deck-stage-wrap">
               <div id="eh-top" class="edge-hint eh-top" aria-hidden="true">${lineIcon("up")}Maybe</div>
               <div id="eh-bottom" class="edge-hint eh-bottom" aria-hidden="true">${lineIcon("down")}Seen</div>
-              <div id="eh-left" class="edge-hint eh-left" aria-hidden="true">${lineIcon("left")}Pass</div>
-              <div id="eh-right" class="edge-hint eh-right" aria-hidden="true">Must${lineIcon("right")}</div>
+              <div id="eh-left" class="edge-hint eh-left" aria-hidden="true">${lineIcon("right")}Pass</div>
+              <div id="eh-right" class="edge-hint eh-right" aria-hidden="true">${lineIcon("right")}Must</div>
               <div class="deck-stage" id="deck-stage">
                 ${next ? `<div class="swipe-card peek">${renderCardInner(next, false)}</div>` : ""}
                 <div class="swipe-card top" id="active-card">${renderCardInner(top, true)}</div>
@@ -2623,8 +2633,8 @@
     const TOUR_STEPS = [
       { pill: "1 of 4", title: "Fancy it? Swipe right", desc: "Breaking Bad comes up and you'd happily start it tonight. That's a Must.", anim: "anim-right", stampText: "Must", stampBg: "#FF5C8A", btn: "Next", show: "Breaking Bad", meta: "Drama, 5 seasons", poster: "/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg" },
       { pill: "2 of 4", title: "Not sure? Swipe up", desc: "Titanic sounds good, but it's over three hours long. That's a Maybe. It still counts if they like it too.", anim: "anim-up", stampText: "Maybe", stampBg: "#FFC52E", btn: "Next", show: "Titanic", meta: "Drama, 1997", poster: "/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg" },
-      { pill: "3 of 4", title: "Seen it? Swipe down", desc: "You've already watched The Office. If they want to see it, we'll suggest a rewatch.", anim: "anim-down", stampText: "Seen", stampBg: "#FFFFFF", btn: "Next", show: "The Office", meta: "Comedy, 9 seasons", poster: "/dg9e5fPRRId8PoBE0F6jl5y85Eu.jpg" },
-      { pill: "4 of 4", title: "Not for you? Swipe left", desc: "Home Alone, again? Pass. They'll never know. Use Filters to hide whole genres.", anim: "anim-left", stampText: "Pass", stampBg: "#FFFFFF", btn: "Start swiping", show: "Home Alone", meta: "Comedy, 1990", poster: "/onTSipZ8R3bliBdKfPtsDuHTdlL.jpg" }
+      { pill: "3 of 4", title: "Seen it? Swipe down", desc: "You've already watched The Office. If they want to see it, we'll suggest a rewatch.", anim: "anim-down", stampText: "Seen", stampBg: "#74C7F2", btn: "Next", show: "The Office", meta: "Comedy, 9 seasons", poster: "/dg9e5fPRRId8PoBE0F6jl5y85Eu.jpg" },
+      { pill: "4 of 4", title: "Not for you? Swipe left", desc: "Home Alone, again? Pass. They'll never know. Use Filters to hide whole genres.", anim: "anim-left", stampText: "Pass", stampBg: "#C9A6FF", btn: "Start swiping", show: "Home Alone", meta: "Comedy, 1990", poster: "/onTSipZ8R3bliBdKfPtsDuHTdlL.jpg" }
     ];
     function openTour(force = false) { if (!force && localStorage.getItem(TOUR_KEY)) return; tourStep = 0; renderTourStep(); document.getElementById("tour-overlay").classList.add("open"); }
     function renderTourStep() {
