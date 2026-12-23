@@ -39,6 +39,10 @@ Built as a personal learning project with Gemini, Claude and Google AI Studio.
 
 `p1` and `p2` (name, icon, votes), `config` (country and streaming services), `savedTitles` (basic details of titles someone marked Must, Maybe or Seen), `createdAt` and `updatedAt`. Votes are `2` Must, `1` Maybe, `3` Seen, `-1` Pass.
 
+### How swipes are saved
+
+Swipes are saved in groups about every 4 seconds, which keeps the app inside Firebase's free 20,000 writes a day. A match, or leaving the app, saves at once. Unsaved swipes wait in the browser (`yb_outbox`) and are retried, so losing the connection or hitting the daily limit doesn't lose them.
+
 ## Files
 
 ```text

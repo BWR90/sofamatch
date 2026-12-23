@@ -1121,6 +1121,7 @@
     const SEEN_MATCH_PREFIX = "sofamatch_seen_matches_";
     const SAVE_REMIND_PREFIX = "sofamatch_saved_remind_"; // older banner, only cleared now
     const KEEP_PREFIX = "yb_keep_";
+    const OUTBOX_KEY = "yb_outbox";
 
     let db = null;
     let unsubRoom = null;
@@ -1857,6 +1858,7 @@
         await firebase.auth().signInAnonymously();
         db = firebase.firestore();
         cloudReason = "Connected to live sync.";
+        if (Object.keys(outbox).length) saveSoon(500);
         return true;
       } catch (err) {
         cloudStatus = "local"; cloudReason = "Auth issue: " + (err && err.message ? err.message : String(err)); renderHeader(); return false;
@@ -1881,6 +1883,7 @@
           if (data.savedTitles) state.savedTitles = { ...state.savedTitles, ...data.savedTitles };
           if (data.p1) state.p1 = { name: data.p1.name || "Player 1", icon: data.p1.icon || "🦊", votes: data.p1.votes || {} };
           if (data.p2) state.p2 = { name: data.p2.name || "", icon: data.p2.icon || "🐙", votes: data.p2.votes || {} };
+          layOutboxOver();
           saveLocal();
 
           const newConfigSig = JSON.stringify({ c: state.config.country, p: state.config.providers });
@@ -1905,7 +1908,83 @@
       });
     }
 
-    async function pushToCloud(includeConfig = false, newSnapshotItem = null) {
+    // Swipes are saved in small groups to stay inside the free database allowance. A match is sent at once.
+    // Anything not yet saved online waits in the outbox, which survives closing the app or losing the connection.
+    const SAVE_WAIT = 4000;
+    let outbox = {};            // "ROOMCODE/p1": { votes: { id: 2, id: null (undone) }, titles: { id: {...} } }
+    let saveTimer = null, saving = false, saveFails = 0, savingLate = false;
+    try {
+      const raw = JSON.parse(localStorage.getItem(OUTBOX_KEY) || "{}");
+      for (const [k, v] of Object.entries(raw)) {
+        if (!/^[A-Z0-9]{4,12}\/p[12]$/.test(k) || !v) continue;
+        const votes = cleanSlot(v).votes;
+        for (const [id, val] of Object.entries(v.votes || {})) if (val === null && ID_OK.test(id)) votes[id] = null;
+        outbox[k] = { votes, titles: cleanSaved(v.titles) };
+      }
+    } catch (e) { outbox = {}; }
+    function keepOutbox() {
+      try { if (Object.keys(outbox).length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox)); else localStorage.removeItem(OUTBOX_KEY); } catch (e) {}
+    }
+    function dropOutbox(code) { delete outbox[code + "/p1"]; delete outbox[code + "/p2"]; keepOutbox(); }
+    function saveSoon(ms) { if (saveTimer && ms >= SAVE_WAIT) return; clearTimeout(saveTimer); saveTimer = setTimeout(sendOutbox, ms); }
+    function queueVote(id, title) {
+      saveLocal();
+      if (!state.roomCode) return;
+      const box = outbox[state.roomCode + "/" + state.mySlot] ||= { votes: {}, titles: {} };
+      const v = getVote(state.mySlot, id);
+      box.votes[String(id)] = v || null;
+      if (title) box.titles[String(title.id)] = title;
+      keepOutbox();
+      saveSoon(isMatch(id) ? 0 : SAVE_WAIT);
+    }
+    // Our own unsaved swipes always win over an older copy arriving from the server
+    function layOutboxOver() {
+      const box = outbox[state.roomCode + "/" + state.mySlot];
+      if (!box) return;
+      const votes = myProfile().votes;
+      for (const [id, v] of Object.entries(box.votes)) { if (v === null) delete votes[id]; else votes[id] = v; }
+      state.savedTitles = { ...state.savedTitles, ...box.titles };
+    }
+    async function sendOutbox() {
+      clearTimeout(saveTimer); saveTimer = null;
+      if (saving || !db || !Object.keys(outbox).length) return;
+      saving = true;
+      const late = setTimeout(() => { savingLate = true; cloudStatus = "local"; cloudReason = "Waiting to save online. Your swipes are safe on this device."; renderHeader(); }, 10000);
+      let failed = false;
+      for (const key of Object.keys(outbox)) {
+        const [code, slot] = key.split("/");
+        const sent = { votes: { ...outbox[key].votes }, titles: { ...outbox[key].titles } };
+        const votes = {};
+        for (const [id, v] of Object.entries(sent.votes)) votes[id] = v === null ? firebase.firestore.FieldValue.delete() : v;
+        const data = { updatedAt: new Date().toISOString(), [slot]: { votes } };
+        if (Object.keys(sent.titles).length) data.savedTitles = sent.titles;
+        const ref = db.collection("watchlist_rooms").doc(code);
+        try {
+          await ref.set(data, { merge: true });
+          const box = outbox[key];
+          if (box) {
+            for (const id of Object.keys(sent.votes)) if (box.votes[id] === sent.votes[id]) delete box.votes[id];
+            for (const id of Object.keys(sent.titles)) delete box.titles[id];
+            if (!Object.keys(box.votes).length && !Object.keys(box.titles).length) delete outbox[key];
+          }
+        } catch (err) {
+          let gone = false;
+          if (err && err.code === "permission-denied") { try { gone = !(await ref.get()).exists; } catch (e) {} }
+          if (gone) delete outbox[key]; else failed = true;
+        }
+        keepOutbox();
+      }
+      clearTimeout(late); saving = false;
+      saveFails = failed ? saveFails + 1 : 0;
+      if (failed) { savingLate = true; cloudStatus = "local"; cloudReason = "Waiting to save online. Your swipes are safe on this device."; renderHeader(); }
+      else if (savingLate) { savingLate = false; cloudStatus = "live"; cloudReason = "Connected to live sync."; renderHeader(); }
+      if (Object.keys(outbox).length) saveSoon(failed ? Math.min(600000, 15000 * 2 ** (saveFails - 1)) : SAVE_WAIT);
+    }
+    window.addEventListener("online", () => sendOutbox());
+    window.addEventListener("pagehide", () => sendOutbox());
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sendOutbox(); });
+
+    async function pushToCloud(includeConfig = false) {
       saveLocal();
       if (!db || !state.roomCode) return;
       try {
@@ -1915,11 +1994,6 @@
         const fields = [state.mySlot, "updatedAt"];
         if (includeConfig) { slotPayload.config = state.config; fields.push("config"); }
         await ref.set(slotPayload, { mergeFields: fields });
-        if (newSnapshotItem) {
-          const snapObj = { savedTitles: {} };
-          snapObj.savedTitles[String(newSnapshotItem.id)] = newSnapshotItem;
-          await ref.set(snapObj, { merge: true });
-        }
       } catch (err) {
         cloudStatus = "local"; cloudReason = "Write error: " + (err && err.message ? err.message : String(err)); renderHeader();
       }
@@ -2301,7 +2375,7 @@
       historyStack.push({ id: item.id, prev: prevVote });
       myProfile().votes[String(item.id)] = val;
       const snap = (val === 1 || val === 2 || val === 3) ? snapshotTitle(item) : null;
-      pushToCloud(false, snap);
+      queueVote(item.id, snap);
 
       // Background infinite pagination! Never run dry on Netflix/Prime/etc.
       if (isLiveApiEnabled() && liveHasMore && !liveLoading && getSwipeQueue().length <= 8) {
@@ -2327,7 +2401,7 @@
       const last = historyStack.pop();
       if (last.prev === 0) delete myProfile().votes[String(last.id)];
       else myProfile().votes[String(last.id)] = last.prev;
-      pushToCloud(false); renderMain(); showToast("Undid your last swipe");
+      queueVote(last.id); renderMain(); showToast("Undid your last swipe");
     }
 
     // =====================================================================
@@ -2553,7 +2627,7 @@
       let snap = null;
       if (cur === val) delete myProfile().votes[String(id)];
       else { myProfile().votes[String(id)] = val; if (val > 0 && item) snap = snapshotTitle(item); }
-      pushToCloud(false, snap);
+      queueVote(id, snap);
       renderMain();
       if (!wasMatch && isMatch(id)) {
         const meta = matchTierMeta(getMatchTier(id));
@@ -3015,6 +3089,7 @@
       if (data.savedTitles) state.savedTitles = data.savedTitles;
       if (data.p1) state.p1 = data.p1;
       if (data.p2) state.p2 = data.p2;
+      layOutboxOver();
       state.filters.langs = defaultLangsFor(state.config.country);
       updateUrlRoom(code); saveLocal();
       await fetchCatalogPage(true);
@@ -3135,6 +3210,7 @@
           localStorage.removeItem(SEEN_MATCH_PREFIX + state.roomCode);
           localStorage.removeItem(SAVE_REMIND_PREFIX + state.roomCode);
           localStorage.removeItem(KEEP_PREFIX + state.roomCode);
+          dropOutbox(state.roomCode);
         }
       } catch (e) {}
     }
@@ -3143,6 +3219,7 @@
       if (!confirm("Erase your display name and all of your swipes from this room and clear this browser? Your partner's picks stay untouched.")) return;
       const code = state.roomCode;
       const slot = state.mySlot;
+      dropOutbox(code);
       if (unsubRoom) { unsubRoom(); unsubRoom = null; }
       if (db && code) {
         try {
