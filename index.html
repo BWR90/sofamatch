@@ -1764,6 +1764,7 @@
     // Usage counts (GoatCounter). Only the fixed labels below are sent: never the address, names, room codes or swipes.
     const STATS_URL = "https://youbothlike.goatcounter.com/count";
     const COUNT_PREFIX = "yb_counted_";
+    const STATS_TITLES = { "/": "Visit", "room-started": "Someone started a room", "partner-joined": "Second person joined", "first-match": "Room got its first match", "uses-installed-app": "Opened as installed app" };
     function countUsage(label, onceKey) {
       if (location.hostname !== "youbothlike.com" || navigator.webdriver || navigator.globalPrivacyControl) return;
       try {
@@ -1772,7 +1773,7 @@
           localStorage.setItem(COUNT_PREFIX + onceKey, "1");
         }
       } catch (e) {}
-      const q = new URLSearchParams({ p: label, rnd: Math.random().toString(36).slice(2, 7) });
+      const q = new URLSearchParams({ p: label, t: STATS_TITLES[label] || label, rnd: Math.random().toString(36).slice(2, 7) });
       if (label === "/") {
         // Where the visit came from: the other site's name only
         let from = "";
