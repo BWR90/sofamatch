@@ -1,85 +1,82 @@
 # YouBothLike
 
-**Swipe right on something to watch.**
+**Swipe right on something to watch.** Live at [youbothlike.com](https://youbothlike.com)
 
-YouBothLike is a free, non-commercial web app for two people to swipe through movies and TV shows available on their regional streaming services and build a shared **Our List** together. Votes stay completely hidden until both people say yes, with zero user accounts, logins, or tracking cookies.
+A free, non-commercial web app for two people who can't agree on what to watch. Each person swipes through what's on their streaming services. When both like the same thing, it's a match. No accounts, no ads, no tracking.
 
-**Live App:** [https://youbothlike.com](https://youbothlike.com)
+Built as a personal learning project with Gemini, Claude and Google AI Studio.
 
----
+## What it does
 
-## Key Features
+| Feature | How it works |
+|---|---|
+| **Swiping** | Right is Must, up is Maybe, down is Seen, left is Pass. Buttons and arrow keys work too, and Z undoes. |
+| **Rooms for two** | One person starts a room and shares the link. Swipes sync live, or days apart. A third person can't take someone's place. |
+| **Our List** | Matches are ranked: Your Next Watch (two Musts), On Our List (Must and Maybe), Maybe Pile (two Maybes). |
+| **Rewatch** | If one person has seen something the other wants, it's suggested as a rewatch. |
+| **Spin** | Picks tonight's title from the things you both like. |
+| **Filters** | Films or series, new this month, era, rating, original language, excluded genres. |
+| **Show details** | Trailer, cast, synopsis, age rating, TMDB score and where to watch. |
+| **130+ countries** | The starting country comes from the device's time zone. Titles default to English plus the local language. The app's own text is English only. |
+| **Getting back in** | After 5 swipes the app offers to email, copy or install your own link (`?room=CODE&as=p1`). The invite link never says who you are. |
+| **Install** | One tap where the browser supports it, clear steps on iPhone. |
+| **Share Studio** | Makes images of a pick or your list, with names hidden by default. |
+| **Light and dark** | Follows the device, with a switch under your profile icon. |
 
-* **Private Tinder-style swiping:** Swipe Right (**Must Watch**), Up (**Maybe**), Down (**Seen**), or Left (**Pass**). Choices stay secret until you both match.
-* **Live room sync:** Claim a private 8-character room link and share it with your partner. Swipes sync in real time and save permanently so you can swipe together on the sofa or days apart.
-* **Our List and Rewatch:** Matches are ranked into **Your Next Watch** (Must + Must), **On Our List** (Must + Maybe), and **Maybe Pile** (Maybe + Maybe). If one person has already seen a title the other wants to watch, it lands in **Rewatch**.
-* **Spin:** Built-in random tie-breaker that picks from the things you both like.
-* **Light and dark:** Follows the device by default, with a switch under your profile icon.
-* **Global live catalogue:** Covers 130+ countries and every regional streaming service supported by TMDB/JustWatch, sorted highest-rated first with infinite pagination.
-* **Smart deck filters:** Filter by format (TV/Movie), **New this month** (last 30 days), release era, minimum TMDB rating, original languages (defaults to your country's primary language with multi-language opt-in), and excluded genres.
-* **Rich show info & YouTube trailers:** Every swipe card includes a direct YouTube **Trailer** button and an expanded **More info** sheet with full synopsis, cast, creators, episode counts, runtime, age rating, and regional streaming apps.
-* **Share Studio:** Generate privacy-friendly PNG graphics (One pick or Our List) in Feed (`4:5`), Story (`9:16`), and Wide (`16:9`) formats with names hidden by default.
+## How it fits together
 
----
-
-## Architecture & Tech Stack
-
-| Layer | Service | Purpose |
+| Part | Service | What it does |
 |---|---|---|
-| **Frontend Hosting** | GitHub Pages | Serves the single-file app (`index.html`), PWA manifest, and brand assets. |
-| **Live State & Sync** | Firebase Firestore + Anonymous Auth | Stores room state, streaming config, compact title snapshots, and votes. |
-| **Live Catalogue Proxy** | Cloudflare Workers (`v4.0`) | Keeps `TMDB_API_KEY` hidden, enforces origin locking, and queries TMDB live. |
-| **Metadata & Artwork** | TMDB API + JustWatch | Regional providers, posters, trailers, cast/crew, and review scores. |
+| App | GitHub Pages, from the `main` branch | Serves `index.html`, a single file with no build step |
+| Live sync | Firebase Firestore with Anonymous Auth | Keeps each room in one document, `watchlist_rooms/{code}` |
+| Show search | Cloudflare Worker | Talks to TMDB and keeps the TMDB key off the website |
+| Shows and artwork | TMDB, with availability from JustWatch | Titles, posters, trailers, scores and providers |
+| Offline catalogue | GitHub Actions, every Monday | Refreshes `data/*.json`, used only if the Worker is switched off |
 
----
+**Pushing to `main` puts changes live.** Changes to `cloudflare/worker.js` don't: paste them into the Worker in the Cloudflare dashboard and deploy.
 
-## Repository Structure
+### What a room holds
+
+`p1` and `p2` (name, icon, votes), `config` (country and streaming services), `savedTitles` (basic details of titles someone marked Must, Maybe or Seen), `createdAt` and `updatedAt`. Votes are `2` Must, `1` Maybe, `3` Seen, `-1` Pass.
+
+## Files
 
 ```text
-sofamatch/
-├── index.html              # Single-file web application (HTML, CSS, JS)
-├── manifest.json           # Web App Manifest for full-screen mobile home screen launch
-├── api-config.js           # Points the app to the live Cloudflare Worker URL
-├── firebase-config.js      # Public Firebase Web SDK project identifiers
-├── cloudflare/
-│   └── worker.js           # Version-controlled copy of the live Cloudflare Worker (v4.0)
-├── assets/
-│   ├── logo-wide.png       # Logo and wordmark for share images
-│   ├── logo-square.png     # Square logo and wordmark
-│   ├── logo-icon.png       # App icon (icon-maskable.png and apple-touch-icon.png for phones)
-│   ├── logo-mark.svg       # The mark on its own
-│   ├── favicon.svg         # Single-telly version for browser tabs
-│   ├── share-preview.png   # Link preview (1200 x 630)
-│   └── fonts/              # Bricolage Grotesque and Figtree (SIL Open Font Licence)
-└── data/                   # Legacy static JSON fallback catalogues
+index.html               The whole app
+manifest.json            Name and icons when installed
+api-config.js            Address of the Cloudflare Worker
+firebase-config.js       Firebase project identifiers (public by design)
+cloudflare/worker.js     Copy of the Worker's code
+data/                    Saved catalogues for 7 countries
+scripts/update-catalog.mjs   Refreshes data/, run by .github/workflows/update-catalog.yml
+assets/                  Logos, icons, link preview, fonts (SIL Open Font Licence)
+CNAME                    Custom domain for GitHub Pages
 ```
 
----
+## Security and privacy
 
-## Security & Privacy Summary
+- **The room code is the key.** Anyone with it can open, change or delete that room. Codes have 8 random characters (about 1.1 trillion combinations), and the database refuses to list rooms.
+- **Secrecy is in the app, not the database.** The app hides a partner's swipes until there's a match, but both browsers receive the full room to work that out. The privacy notice says so.
+- **Room data is never trusted.** Everything read from a room or browser storage goes through `cleanRoom()` before use. Send any new field through it too.
+- **A content security policy** at the top of `index.html` lists the only services the app may contact. Add new services there or they'll be blocked.
+- **Secrets:** the TMDB key lives in Cloudflare and GitHub Actions secrets. The Firebase `apiKey` is an identifier, not a password. The Firestore rules protect the data, and are kept in the Firebase console.
+- **Erasing data:** *Clear my swipes and leave* removes one person's name and votes. *Delete the room for good* removes everything.
 
-* **No accounts or tracking:** No emails, passwords, advertising cookies, analytics scripts, or third-party font trackers. Only user-chosen display names, emoji icons, selected streaming apps, and swipe votes are stored under an anonymous room ID.
-* **GDPR Right to Erasure:** Users can wipe their own swipes and local browser data (**Clear my swipes and leave**) or permanently delete the shared Firestore document (**Delete the room for good**) inside the room hub.
-* **Origin-locked API proxy:** `cloudflare/worker.js` enforces an `ALLOWED_ORIGINS` allowlist and validates all query parameters before calling TMDB. `TMDB_API_KEY` is stored encrypted in Cloudflare Secrets and never committed to GitHub.
-* **Locked Firestore Rules:** `allow list: if false;` prevents enumerating rooms. Direct `get`, `create`, `update`, and `delete` require Firebase Anonymous Auth, a valid 6 to 10 character room code, and strict schema keys (`p1`, `p2`, `config`, `savedTitles`, `updatedAt`, `createdAt`).
+Found a security problem? Please report it privately to the owner rather than opening a public issue.
 
----
+## If the domain changes
 
-## Maintenance & Custom Domain Checklist
+1. Update GitHub Settings > Pages, the DNS records and `CNAME`.
+2. Add the domain in Firebase > Authentication > Settings > Authorized domains.
+3. Add it to `ALLOWED_ORIGINS` in the Worker and deploy.
+4. Update the `canonical`, `og:` and `twitter:` tags in `index.html`.
 
-When moving the app to a custom domain (e.g. via Cloudflare Registrar or Porkbun), update these four places:
+If the Worker's address changes, update `api-config.js` **and** the content security policy.
 
-1. **DNS & GitHub Pages:** Add GitHub Pages `A` records (`185.199.108.153`, `.109.153`, `.110.153`, `.111.153`) and `www` `CNAME` (`bwr90.github.io`), then configure the custom domain + **Enforce HTTPS** in GitHub **Settings -> Pages**.
-2. **Firebase Auth:** Add the new domain under **Firebase Console -> Authentication -> Settings -> Authorized domains**.
-3. **Cloudflare Worker (`ALLOWED_ORIGINS`):** Add `"https://yourdomain.com"` and `"https://www.yourdomain.com"` to `ALLOWED_ORIGINS` at the top of `worker.js`, deploy in Cloudflare, and update `cloudflare/worker.js` in this repo.
-4. **Social Preview Meta Tags (`index.html`):** Update `og:url`, `og:image`, and `twitter:image` inside `<head>` to your new domain URL.
+## Old names
 
-*(Note: Share card footers and Room invite links read `window.location.href` dynamically, so they switch to your custom domain automatically.)*
+The project began as SofaMatch. `SOFAMATCH_API_URL`, the `sofamatch_*` browser storage keys and the Firebase project ID keep that name on purpose, so existing rooms carry on working.
 
----
+## Credits
 
-## Attribution
-
-This product uses the **TMDB API** but is not endorsed or certified by TMDB. Regional streaming availability data is provided via **JustWatch** through TMDB.
-
-> The repository, `window.SOFAMATCH_API_URL`, the `sofamatch_*` browser storage keys and the `SM3-` backup prefix keep the original project name, so existing rooms and saved picks carry on working.
+This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability is provided by JustWatch.

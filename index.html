@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Security: only our own files, Firebase, our catalogue proxy and TMDB images may load. New service? Add it here. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://image.tmdb.org; font-src 'self'; connect-src 'self' https://rsofamatch-api.brendan-rogers90.workers.dev https://*.googleapis.com https://www.gstatic.com https://image.tmdb.org; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>YouBothLike: swipe right on something to watch</title>
   <meta name="description" content="You swipe. They swipe. We only tell you when you both like the same thing. A free way for two people to agree on what to watch. No accounts." />
   <link rel="canonical" href="https://youbothlike.com/" />
@@ -564,7 +567,7 @@
       </div>
 
       <div id="lobby-join-code-wrap" style="display:none; margin-bottom:16px;">
-        <label class="f-label" for="join-code-input">Room code (or backup code)</label>
+        <label class="f-label" for="join-code-input">Room code</label>
         <div style="display:flex; gap:8px;">
           <input id="join-code-input" class="input-box" style="flex:1; min-width:0; text-transform:uppercase; font-weight:700;" placeholder="e.g. K9M4P2TX" autocomplete="off" />
           <button class="btn" onclick="lookupRoomForJoin()">Find room</button>
@@ -590,7 +593,7 @@
         </div>
 
         <button id="lobby-submit-btn" class="btn btn-you" style="width:100%; min-height:56px; font-size:1.08rem;" onclick="submitLobby()">Start swiping</button>
-        <p class="fine" style="text-align:center; margin-top:12px;">No logins, no emails, no tracking cookies. We only store your display name and swipes, to keep your room in sync. <button type="button" class="link-btn" onclick="openPrivacyModal()">Privacy and data</button></p>
+        <p class="fine" style="text-align:center; margin-top:12px;">No logins, no emails, no tracking cookies. We store the name you choose, your icon, streaming choices and swipes, to keep your room in sync. <button type="button" class="link-btn" onclick="openPrivacyModal()">Privacy and data</button></p>
       </div>
       <p id="lobby-foot" class="lobby-foot" style="display:none;"></p>
     </div>
@@ -655,10 +658,10 @@
         <button class="m-tab active" id="rtab-invite" onclick="switchRoomTab('invite')">Invite</button>
         <button class="m-tab" id="rtab-save" onclick="switchRoomTab('save')">Save link</button>
         <button class="m-tab" id="rtab-privacy" onclick="switchRoomTab('privacy')">Your data</button>
-        <button class="m-tab" id="rtab-backup" onclick="switchRoomTab('backup')">Backup</button>
       </div>
 
       <div id="rpanel-invite">
+        <p id="invite-offline" class="privacy-box" style="display:none;">You're offline, so your partner can't join yet. Your swipes are saved on this device.</p>
         <label class="f-label" for="wa-invite-text">Invite message (edit it if you like)</label>
         <textarea id="wa-invite-text" class="ta-box"></textarea>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -680,19 +683,12 @@
       <div id="rpanel-privacy" style="display:none;">
         <p class="lede">You stay in control of your data. Read the <button type="button" class="link-btn" onclick="openPrivacyModal()">privacy and data notice</button>, or erase your swipes here whenever you like.</p>
         <div class="danger-box">
-          <p style="margin-bottom:12px;"><strong>Clear my swipes</strong> removes only your name and votes, and clears this browser. <strong>Delete the room</strong> permanently deletes everything for both of you.</p>
+          <p style="margin-bottom:12px;"><strong>Clear my swipes</strong> removes your name and votes, and clears this browser. <strong>Delete the room</strong> permanently deletes everything for both of you.</p>
           <div style="display:flex; flex-direction:column; gap:8px;">
             <button class="btn btn-danger" onclick="clearMyDataAndLeave()">Clear my swipes and leave</button>
-            <button class="btn btn-danger-solid" onclick="deleteEntireSofaRoom()">Delete the room for good</button>
+            <button class="btn btn-danger-solid" onclick="deleteWholeRoom()">Delete the room for good</button>
           </div>
         </div>
-      </div>
-
-      <div id="rpanel-backup" style="display:none;">
-        <label class="f-label" for="backup-import-box">Paste their backup code (starts with SM3-)</label>
-        <textarea id="backup-import-box" class="ta-box" style="min-height:90px;" placeholder="SM3-..."></textarea>
-        <button class="btn btn-main" style="width:100%;" onclick="importBackupCode()">Merge picks</button>
-        <p class="fine" style="margin-top:10px;">Only needed if live sync isn't working.</p>
       </div>
 
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:22px;">
@@ -915,22 +911,33 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
       <button class="m-close" onclick="closeModal('privacy-overlay')" aria-label="Close">✕</button>
       <h2 id="privacy-title">Privacy and data</h2>
-      <p class="lede">YouBothLike is a free, non-commercial app built to end the nightly "what should we watch?" debate without asking for your email or another account.</p>
+      <p class="lede">YouBothLike is a free, non-commercial hobby project, run by one person in the UK. It keeps as little about you as it can. Last updated 23 December 2026.</p>
       <div class="info-box">
         <strong>What we store, and why</strong><br/>
-        • Your chosen display name and emoji icon. No real name needed, so use a nickname if you prefer.<br/>
-        • Your selected country, streaming services and swipe votes (Must, Maybe, Seen, Pass).<br/>
-        • An anonymous random room code so you and your partner can sync live.<br/>
-        • Browser <code>localStorage</code> and an anonymous Firebase session token, strictly necessary to keep your room synced, plus your light or dark choice and which reminders you've seen on this device.
+        We use this only to run your room and find your matches.<br/>
+        • The name and icon you choose. A nickname is fine.<br/>
+        • Your country, streaming services and swipes.<br/>
+        • Basic details of titles that get a Must, Maybe or Seen, so your list still works later.<br/>
+        • A random room code and a random ID from Google Firebase that connects this browser. Neither says who you are.<br/>
+        • On this device: your room, filters, light or dark choice, and which reminders you've seen.
+      </div>
+      <div class="info-box">
+        <strong>Who can see it</strong><br/>
+        • Anyone with your room link or code can open the room, so share it only with your partner.<br/>
+        • The app hides their swipes until you match, but the room's data is sent to both devices so it can check. Someone technical in your room could look them up.<br/>
+        • We don't sell or share your data, or use it for advertising.
       </div>
       <div class="privacy-box">
-        <strong>What we never collect</strong><br/>
-        • No accounts, passwords, email addresses or phone numbers.<br/>
-        • No advertising cookies, behavioural tracking or third-party analytics.<br/>
-        • No external font trackers. Our fonts are stored with the app itself.<br/>
-        • "Email the link to myself" opens your own mail app. We never see your address.
+        <strong>What we don't collect</strong><br/>
+        • Passwords, email addresses or phone numbers. "Email the link to myself" opens your own mail app.<br/>
+        • Advertising cookies, tracking or analytics.
       </div>
-      <p class="fine" style="margin-bottom:16px;"><strong>Infrastructure providers:</strong> standard web requests (which automatically include your IP address) pass through <strong>GitHub Pages</strong> (hosting), <strong>Google Firebase</strong> (anonymous live sync), <strong>Cloudflare Workers</strong> (API proxy) and <strong>TMDB</strong> (posters and show details).</p>
+      <div class="info-box">
+        <strong>How long we keep it</strong><br/>
+        Your room stays until one of you deletes it, so you can come back any time. <strong>Clear my swipes</strong> removes your name and votes. The room's list of saved titles stays, without saying who picked them, until you <strong>delete the room</strong>.
+      </div>
+      <p class="fine" style="margin-bottom:16px;"><strong>Services we rely on:</strong> GitHub Pages (hosting), Google Firebase (live sync), Cloudflare (show search) and TMDB (posters and show details). Like any website, they receive your IP address when you connect, and may process it outside the UK. Trailers open on YouTube, and sharing opens the app you pick, under their own privacy policies.</p>
+      <p class="fine" style="margin-bottom:16px;"><strong>Your rights:</strong> you can see, change and delete your data in the app at any time. In the UK you can also complain to the Information Commissioner's Office at ico.org.uk.</p>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button class="btn btn-danger" style="flex:1;" onclick="closeModal('privacy-overlay'); openRoomHub('privacy');">Manage or erase my data</button>
         <button class="btn btn-main" style="flex:0.8;" onclick="closeModal('privacy-overlay')">Got it</button>
@@ -1220,8 +1227,48 @@
       const s = String(raw || "").trim();
       if (!s) return "";
       if (s.startsWith("/") && /^\/[A-Za-z0-9._-]+$/.test(s)) return "https://image.tmdb.org/t/p/w500" + s;
-      if (/^https:\/\/[A-Za-z0-9.-]+\/[^\s"'<>]+$/i.test(s)) return s;
+      if (/^https:\/\/image\.tmdb\.org\/[^\s"'<>()\\]+$/i.test(s)) return s;
       return "";
+    }
+
+    // Room data can be written by anyone holding the room code, so nothing from it is trusted until it has been through here
+    const ID_OK = /^[A-Za-z0-9_-]{1,40}$/;
+    const str = (v, n) => (typeof v === "string" || typeof v === "number") ? String(v).slice(0, n) : "";
+    const num = v => (typeof v === "number" && isFinite(v)) ? v : null;
+    const ids = (v, n) => (Array.isArray(v) ? v : []).map(x => str(x, 41)).filter(x => ID_OK.test(x)).slice(0, n);
+    function cleanSlot(raw) {
+      const d = raw && typeof raw === "object" ? raw : {};
+      const votes = {};
+      for (const [k, v] of Object.entries(d.votes && typeof d.votes === "object" ? d.votes : {})) {
+        if (ID_OK.test(k) && [-1, 1, 2, 3].includes(v)) votes[k] = v;
+      }
+      return { name: str(d.name, 22), icon: ICONS.includes(d.icon) ? d.icon : "", votes };
+    }
+    function cleanConfig(raw) {
+      const d = raw && typeof raw === "object" ? raw : {};
+      const providerNames = {};
+      for (const [k, v] of Object.entries(d.providerNames && typeof d.providerNames === "object" ? d.providerNames : {}).slice(0, 200)) {
+        if (ID_OK.test(k)) providerNames[k] = str(v, 60);
+      }
+      return { country: /^[A-Z]{2}$/.test(d.country) ? d.country : "GB", providers: ids(d.providers, 100), providerNames };
+    }
+    function cleanSaved(raw) {
+      const out = {};
+      for (const [k, v] of Object.entries(raw && typeof raw === "object" ? raw : {})) {
+        if (!ID_OK.test(k) || !v || typeof v !== "object") continue;
+        out[k] = { id: k, tmdbId: num(v.tmdbId), type: v.type === "movie" ? "movie" : "tv", title: str(v.title, 120) || "Untitled", genre: str(v.genre, 30) || "Drama",
+          score: num(v.score), rtScore: num(v.rtScore), year: str(v.year, 4), poster: compactPosterForStorage(v.poster), providers: ids(v.providers, 3) };
+      }
+      return out;
+    }
+    function cleanRoom(raw) {
+      const d = raw && typeof raw === "object" ? raw : {};
+      const out = {};
+      if (d.config) out.config = cleanConfig(d.config);
+      if (d.savedTitles) out.savedTitles = cleanSaved(d.savedTitles);
+      if (d.p1) out.p1 = cleanSlot(d.p1);
+      if (d.p2) out.p2 = cleanSlot(d.p2);
+      return out;
     }
 
     function compactPosterForStorage(raw) {
@@ -1444,7 +1491,7 @@
               if (json && Array.isArray(json.items) && json.items.length) {
                 allRegionItems = [...json.items].sort(compareByRating);
                 liveTotalResults = allRegionItems.length;
-                catalogSource = `${countryFlag(cc)} ${regionName(cc)} (Static GitHub Backup · ${fmtNum(json.items.length)} titles)`;
+                catalogSource = `${countryFlag(cc)} ${regionName(cc)} (Saved catalogue · ${fmtNum(json.items.length)} titles)`;
                 catalogUpdatedAt = json.updatedAt ? new Date(json.updatedAt).toLocaleDateString() : "";
                 liveHasMore = false;
                 renderMain();
@@ -1767,7 +1814,8 @@
       try {
         const raw = localStorage.getItem(LOCAL_KEY);
         if (!raw) return false;
-        const d = JSON.parse(raw);
+        const saved = JSON.parse(raw);
+        const d = { ...cleanRoom(saved), filters: saved.filters, mySlot: saved.mySlot, roomCode: str(saved.roomCode, 12).replace(/[^A-Z0-9]/g, "") };
         if (d.roomCode) state.roomCode = d.roomCode;
         if (d.mySlot === "p1" || d.mySlot === "p2") state.mySlot = d.mySlot;
         if (d.config) state.config = { providerNames: {}, ...d.config };
@@ -1789,24 +1837,6 @@
       } catch (e) {}
     }
 
-    function encodeBackup() {
-      const payload = {
-        r: state.roomCode, c: state.config,
-        p1: { n: state.p1.name, i: state.p1.icon, v: state.p1.votes },
-        p2: { n: state.p2.name, i: state.p2.icon, v: state.p2.votes }
-      };
-      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-      return "SM3-" + b64;
-    }
-    function decodeBackup(text) {
-      const m = String(text || "").match(/SM3-([A-Za-z0-9_-]+)/);
-      if (!m) return null;
-      try {
-        let b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
-        while (b64.length % 4) b64 += "=";
-        return JSON.parse(decodeURIComponent(escape(atob(b64))));
-      } catch (e) { return null; }
-    }
 
     // FIREBASE SYNC
     function getActiveFirebaseConfig() {
@@ -1844,7 +1874,7 @@
         cloudStatus = "live";
         cloudReason = `Live syncing enabled for Room ${code}.`;
         if (snap.exists) {
-          const data = snap.data();
+          const data = cleanRoom(snap.data());
           const prevMatches = countMatches();
           const prevConfigSig = JSON.stringify({ c: state.config.country, p: state.config.providers });
           if (data.config && data.config.country) state.config = { providerNames: {}, ...data.config };
@@ -2949,8 +2979,6 @@
     async function lookupRoomForJoin(asSlot) {
       await bootReady;
       const raw = (document.getElementById("join-code-input").value || "").trim();
-      const backup = decodeBackup(raw);
-      if (backup) { applyBackupObj(backup); closeModal("lobby-overlay"); return; }
       const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
       if (code.length < 4) { showToast("Enter your room code"); return; }
 
@@ -2964,7 +2992,7 @@
       try {
         const snap = await db.collection("watchlist_rooms").doc(code).get();
         if (!snap.exists) { plainForm(); notice.textContent = `We can't find room ${code}. Check the code, or ask for a new link.`; notice.style.display = "block"; existWrap.style.display = "none"; return; }
-        const d = snap.data();
+        const d = cleanRoom(snap.data());
         lookedUpRoomData = { code, data: d };
         const hasP1 = Boolean(d.p1 && d.p1.name), hasP2 = Boolean(d.p2 && d.p2.name);
         if ((asSlot === "p1" && hasP1) || (asSlot === "p2" && hasP2)) {
@@ -3084,7 +3112,7 @@
     }
 
     function switchRoomTab(tab) {
-      ["invite", "save", "privacy", "backup"].forEach(t => {
+      ["invite", "save", "privacy"].forEach(t => {
         const b = document.getElementById("rtab-" + t);
         const p = document.getElementById("rpanel-" + t);
         if (b) b.classList.toggle("active", t === tab);
@@ -3132,7 +3160,7 @@
       showToast("Your swipes and local data have been erased.");
     }
 
-    async function deleteEntireSofaRoom() {
+    async function deleteWholeRoom() {
       if (!state.roomCode) return;
       if (!confirm(`Permanently delete room ${state.roomCode} for BOTH people? This wipes all swipes and matches immediately and cannot be undone.`)) return;
       const typed = prompt(`Type ${state.roomCode} to confirm permanent deletion:`);
@@ -3163,6 +3191,7 @@
     }
 
     function updateInvitePreview() {
+      document.getElementById("invite-offline").style.display = cloudStatus === "local" ? "block" : "none";
       const link = `${getAppBaseUrl()}?room=${state.roomCode}`;
       const lines = [
         "Shall we skip the usual hour of scrolling and actually pick something to watch?", "",
@@ -3172,26 +3201,11 @@
         "Swipe right for Must, up for Maybe, down for Seen it, left for Pass. I won't see your swipes unless we match.", "",
         `Room code, if you need it: ${state.roomCode}`
       ];
-      if (cloudStatus !== "live") lines.push("", `Offline Backup Code: ${encodeBackup()}`);
       const msg = lines.join("\n");
       document.getElementById("wa-invite-text").value = msg;
       document.getElementById("wa-invite-btn").href = "https://wa.me/?text=" + encodeURIComponent(msg);
     }
 
-
-    function applyBackupObj(d) {
-      if (d.r) state.roomCode = d.r;
-      if (d.c) state.config = { providerNames: {}, ...d.c };
-      const pSlot = partnerSlot();
-      const src = d[pSlot] && d[pSlot].n ? d[pSlot] : d.p1;
-      if (src) state[pSlot] = { name: src.n || "Partner", icon: src.i || "🐙", votes: src.v || {} };
-      saveLocal(); fetchCatalogPage(true); pushToCloud(true); showToast("Backup picks merged!");
-    }
-    function importBackupCode() {
-      const d = decodeBackup(document.getElementById("backup-import-box").value);
-      if (!d) { showToast("Couldn't find an SM3-... code in that text."); return; }
-      applyBackupObj(d); closeModal("room-overlay");
-    }
 
     // SHARE STUDIO
     const SHARE_THEMES = {

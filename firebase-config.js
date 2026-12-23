@@ -1,7 +1,5 @@
 // =========================================================================
-// SOFAMATCH — FIREBASE CONFIGURATION
-// Replace the 6 placeholder values below with the ones from:
-// Firebase Console -> Project Settings -> Your Apps -> Web App
+// YOUBOTHLIKE: FIREBASE PROJECT (public identifiers, not secrets)
 // =========================================================================
 
 const firebaseConfig = {

@@ -1,5 +1,5 @@
 // =========================================================================
-// SOFAMATCH — LIVE TMDB PROXY v4 (Cloudflare Worker — Hardened + Rich Details)
+// YOUBOTHLIKE: SHOW SEARCH PROXY v4.1 (Cloudflare Worker)
 // Security upgrades:
 //  - Strict Origin / Referer allowlist (blocks unauthorized third-party use)
 //  - Strict parameter validation before calling TMDB
@@ -7,7 +7,6 @@
 //    quality floor + true totalResults passthrough
 // =========================================================================
 
-// Add your custom domain here later (e.g. "https://sofamatch.app", "https://www.sofamatch.app")
 const ALLOWED_ORIGINS = [
   "https://youbothlike.com",
   "https://www.youbothlike.com",
@@ -252,10 +251,8 @@ export default {
     if (path === "/" || path === "/health") {
       return jsonRes({
         ok: true,
-        version: "4.0",
-        service: "SofaMatch Live TMDB Proxy",
-        originLocked: true,
-        allowedOrigins: ALLOWED_ORIGINS,
+        version: "4.1",
+        service: "YouBothLike show search",
         sortBy: "vote_average.desc",
         hasApiKey: Boolean(apiKey)
       }, 200, 60, matchedOrigin);
@@ -264,12 +261,12 @@ export default {
     // Strict origin enforcement on all TMDB data endpoints
     if (!matchedOrigin) {
       return jsonRes({
-        error: "Forbidden: this SofaMatch proxy only accepts requests from authorised SofaMatch origins."
+        error: "Forbidden: this service only answers the YouBothLike app."
       }, 403, 0, null);
     }
 
     if (!apiKey) {
-      return jsonRes({ error: "Missing TMDB_API_KEY secret in Cloudflare Worker Settings." }, 500, 0, matchedOrigin);
+      return jsonRes({ error: "Show search is not set up" }, 500, 0, matchedOrigin);
     }
 
     try {
@@ -478,7 +475,7 @@ export default {
 
       return jsonRes({ error: "Unknown endpoint" }, 404, 60, matchedOrigin);
     } catch (err) {
-      return jsonRes({ error: err.message || "Proxy error" }, 502, 0, matchedOrigin);
+      return jsonRes({ error: "Show search is unavailable right now" }, 502, 0, matchedOrigin);
     }
   }
 };
